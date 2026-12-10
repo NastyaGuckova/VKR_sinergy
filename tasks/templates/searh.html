@@ -1,0 +1,48 @@
+<div id="results" class="table" style="margin-top: 5px;">
+
+
+
+
+
+    <div class="tr">
+      <div class="th">№</div>
+      <div class="th">Статус</div>
+      <div class="th">Дата </div>
+      <div class="th">Срок</div>
+      {% if yourname.userprofile.department.name == 'АСУ' %}
+        <div class="th">Объект</div>
+      {% endif %}
+      <div class="th">Описание задачи</div>
+      <div class="th">Инициатор</div>
+      <div class="th">Исполнители</div>
+      
+
+    </div>
+    {% for task in tasks %}
+    <div class="tr" style="cursor: pointer;" onclick="window.location='{% url 'task_t' id=task.id %}'">
+
+      <div class="td" style="padding: 0; max-width: 30px;  "> <a href="{% url 'task_t' id=task.id %}"
+          style="width: 100%; display: block; font-weight: bold; height: 105%; padding: 12px; background: none;">{{task.local_id}}</a>
+      </div>
+      <div class="td">{{task.status}}</div>
+      <div class="td">{{task.date_create|date:"d.m.Y"}}</div>
+      <div class="td deadline">{{task.date_next|date:"d.m.Y"}}</div>
+      {% if yourname.userprofile.department.name == 'АСУ' %}
+          <div class="td">{{ task.object.name|default:" " }}</div>
+          {% endif %}
+      <div class="td" style="max-width: 400px; min-width: 400px;">{{task.description_short}}</div>
+
+      <div class="td">{{task.initiator.first_name}}</div>
+
+
+      <div class="td">
+        {% for user in task.executor.all %}
+        {{user.first_name}} {% if not forloop.last %}, {% endif %}
+        {% endfor %}
+      </div>
+
+     
+
+    </div>
+    {% endfor %}
+  </div>

@@ -1,0 +1,525 @@
+{% extends 'base_task.html' %}
+
+{% block content %}
+{% load static %}
+
+
+<style>
+    .menu_top{
+        height: 55px !important;
+    }
+</style>
+
+<link rel="stylesheet" href="{% static 'css/funcy.css' %}">
+
+        <div class="flex_caption">
+
+            <div
+                style="width: 100vw; background: white; border-radius: 8px;  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5); margin-top: 5px;">
+                <div class="table table_task" style="box-shadow: none;">
+                   
+                    <div class="tr">
+                        <div style=" position: absolute; width: 80px; " class="td">Статус:</div>
+                        <div class="td">{{task.status}} </div>
+
+                    </div>
+                    <div class="tr">
+                        <div class="td">Инициатор:</div>
+                        <div class="td">{{task.initiator.first_name}}</div>
+
+                    </div>
+                    <div class="tr">
+                        <div class="td">Дата создания:</div>
+                        <div class="td">{{task.date_create|date:"d.m.Y"}}</div>
+
+                    </div>
+                    {% if yourname.userprofile.department.name == 'АСУ' %}
+                    <div class="tr">
+                            <div class="td">Исполнители:</div>
+                            <div class="td">{{task.otdels}}</div>
+                        </div>
+                        
+                    {% else %}
+                        div class="tr">
+                            <div class="td">Исполнители:</div>
+                            <div class="td">{% for user in task.executor.all %}
+                                {{user.first_name}} {% if not forloop.last %},
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}   
+                    {% if yourname.userprofile.department.name != 'АСУ' %} 
+                        <div class="tr">
+                            <div class="td">Ответственный:</div>
+                            <div class="td">{{task.responsible.first_name}}</div>
+                        </div>
+                      
+                    <div class="tr">
+                        <div class="td">Срок выполнения:</div>
+                        <div class="td deadline" style="margin-top: 16px;">{{task.date_next|date:"d.m.Y"}}
+                            {% if user in task.executor.all %}
+                            <!--<button class="button" id="open-popup" data-popup="popup1"
+                                style="background: #858585; position: relative;">Запросить перенос</button>-->
+                            {% endif %}
+                        </div>
+
+                    </div>
+                    {% endif %}  
+                    <div class="tr">
+
+                    </div>
+                    {% if yourname.userprofile.department.name == 'АСУ' %}
+                        <div class="tr">
+                            <div class="td" style="width: 190px;">Объект задачи:</div>
+                            <div class="td">{{task.object.name}} </div>
+                        </div>
+                    {% endif %}    
+                    <div class="tr">
+                        <div class="td" style="width: 190px;"> Краткое описание:</div>
+                        <div class="td">{{task.description_short}} </div>
+                    </div>
+                    <div class="tr">
+                        <div class="td" style="width: 190px;"> Подробное описание </div>
+                        <div class="td">{{task.description}} </div>
+                    </div>
+                    <div class="tr">
+                        <div class="td" style="width: 190px;"> Требующиеся отчетные документы:</div>
+                        <div class="td">
+                            {% if task.require_file == None or task.require_file == '' %}
+                            <img src="{% static 'img/mark.png' %}" width="20" alt="">
+                            {% else %}
+                            {{task.require_file}}
+                            {% if user in task.executor.all %}
+                            <button class="button" id="open-popup" data-popup="popup2"
+                                style="background: #858585; width: 220px;" href=''>Отправить файлы</button>
+                            {% endif %}
+                            {% endif %}
+                            {% for file in require_file_real %}
+                            <a style="margin-left: 20px;" target="_blank"
+                                href="{{media_root}}/task_dir/{{task.id}}/{{file}}">{{file}}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% for section in sections_task %}
+                <div class="table table_task" style=" width: 98%; margin: 0 auto; ">
+                    <div class="tr" style=" border-bottom: 5px solid #858585; ">
+                        <div class="td">
+                            <h2 style=" font-size: 15px;">{{ forloop.counter }} раздел
+                                {% if section.status == 'Завершена'  %}
+                                <img src="{% static 'img/mark.png' %}" width="30" alt="">
+                                {% endif %}
+                            </h2>
+                        </div>
+                        <div class="td"></div>
+                    </div>
+                    <div class="tr">
+
+                        <div class="td" style="width: 190px;">Статус</div>
+                        <div class="td">
+                            {{section.status}}
+                        </div>
+                    </div>
+                    <div class="tr">
+
+                        <div class="td" style="width: 190px;">Описание</div>
+                        <div class="td">
+                            {{section.description}}
+                        </div>
+                    </div>
+                    <div class="tr">
+                        <div class="td">Срок выполнения</div>
+                        <div class="td">
+                            {{section.deadline|date:"d.m.Y"}}
+                        </div>
+                    </div>
+                    <div class="control_panel">
+
+                        {% if user in task.executor.all and section.status != 'Завершена'  %}
+                        <form action="" method="post">
+                            {% csrf_token %}
+                            <input type="text" name="complete_section" style="display: none; " value="{{section.id}}">
+                            <button class="button" style="margin-top: 10px;" type="submit">Завершить</button>
+                        </form>
+                        
+                        {% endif %}
+                        {% if task.initiator == user or rights <= 1 %}
+
+                        
+
+                        {% if section.status == 'На утверждении' %}
+
+                        <form action="" method="post">
+                            {% csrf_token %}
+                            <input type="text" name="approve_section" style="display: none; " value="{{section.id}}">
+                            <button class="button" style="margin-top: 10px;" type="submit">Утвердить</button>
+                        </form>
+                        <form action="" method="post">
+                            {% csrf_token %}
+                            <div class="form-group" style="display: flex; flex-direction: row; margin-top: 10px;">
+
+                                <input type="text" required class="material-input" placeholder=" "
+                                    name="refusal_section" style="height: 18px; ">
+                                <label for="refusal_section" style="margin-left: 10px;" class="material-label">Причина
+                                    отказа в утверждении</label>
+                                <input type="text" required class="material-input" placeholder=" "
+                                    name="refusal_section_id" style="display: none;" value="{{section.id}}">
+
+                                <button class="button"
+                                    style="background: rgb(233, 35, 35) !important; margin-left: 10px;"
+                                    type="submit">Отказать</button>
+                            </div>
+
+                        </form>
+
+                        {% elif user not in task.executor.all  %}
+
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <br>
+
+                {% endfor %}
+
+
+                {% if task.status != 'Завершена' %}
+                    <br>
+                    <div class="control_panel">
+
+                       {% if task.require_file == '' and user in task.executor.all and  all_section_success == True  and task.status != 'На утверждении' %}
+                       <form action="" method="post">
+                           {% csrf_token %}
+                           <input type="text" name="complete" style="display: none;">
+                           <button class="button" type="submit">Завершить</button>
+                       </form>
+                       <button class="button" id="open-popup" data-popup="popup1"
+                                   style="background: #858585; position: relative;">Запросить перенос</button>
+                       {% elif task.require_file == None and user in task.executor.all and all_section_success == True %}
+                       <form action="" method="post">
+                           {% csrf_token %}
+                           <input type="text" name="complete" style="display: none;">
+                           <button class="button" type="submit">Завершить</button>
+                       </form>
+                       {% endif %}
+                       {% if user == task.responsible and task.status == 'На утверждении отв л' %}
+                       <form action="" method="post">
+                           {% csrf_token %}
+                           <input type="text" name="approve_responsible" style="display: none;">
+                           <button class="button" type="submit">Утвердить</button>
+                       </form>
+                       <form action="" method="post">
+                           {% csrf_token %}
+                           <div class="form-group">
+                               <input type="text" required class="material-input" placeholder=" "
+                                   name="refusal_responsible" style="height: 18px;">
+                               <label for="refusal" style="margin-left: 10px;" class="material-label">Причина отказа в
+                                   утверждении</label>
+
+                               <button class="button" style="background: rgb(233, 35, 35) !important; margin-left: 10px;"
+                                   type="submit">Отказать</button>
+                           </div>
+
+                       </form>
+                       {% endif %}
+                       {% if user not in task.executor.all  %}
+                               {% if task.initiator == user or rights <= 1 %}
+
+
+                               {% if task.status == 'В работе' or task.status == 'На утвержении' %}
+                                   <form action="" method="post">
+                                       {% csrf_token %}
+                                       <input type="text" name="postpone" style="display: none;">
+                                       <button class="button" style="background: #858585;" type="submit">Отложить</button>
+                                   </form>
+                               {% elif task.status == 'Отложена' %}
+                                   <form action="" method="post">
+                                       {% csrf_token %}
+                                       <input type="text" name="resume" style="display: none;">
+                                       <button class="button" type="submit">Возобновить</button>
+                                   </form>
+                               {% elif task.status == 'На утверждении' %}
+                                   <form action="" method="post">
+                                       {% csrf_token %}
+                                       <input type="text" name="approve" style="display: none;">
+                                       <button class="button" type="submit">Утвердить</button>
+                                   </form>
+                                   <form action="" method="post">
+                                       {% csrf_token %}
+                                       <div class="form-group">
+                                           <input type="text" required class="material-input" placeholder=" " name="refusal"
+                                               style="height: 18px;">
+                                           <label for="refusal" style="margin-left: 10px;" class="material-label">Причина отказа в
+                                               утверждении</label>
+                                           
+                                           <button class="button" style="background: rgb(233, 35, 35) !important; margin-left: 10px;"
+                                               type="submit">Отказать</button>
+                                       </div>
+                                   
+                                   </form>
+                               {% endif %}
+                           <a class="button" href="{% url 'task_edit' id=task.id %}">Редактировать</a>
+                           
+                           <form action="" method="post">
+                               {% csrf_token %}
+                               <input type="text" name="close_task" style="display: none;">
+                               <button class="button" style="background:  rgb(233, 35, 35) " type="submit">Закрыть</button>
+                           </form>
+
+                           {% endif %}
+                       {% elif task.initiator in task.executor.all %}
+                       {% if task.initiator == user or rights <= 1 %}
+
+                       <form action="" method="post">
+                               {% csrf_token %}
+                               <input type="text" name="exit_task" style="display: none;">
+                               <button class="button" style="background: #858585;" type="submit">Закрыть задачу</button>
+                       </form>
+
+                       {% if task.status == 'В работе' or task.status == 'На утвержении' %}
+                           <form action="" method="post">
+                               {% csrf_token %}
+                               <input type="text" name="postpone" style="display: none;">
+                               <button class="button" style="background: #858585;" type="submit">Отложить</button>
+                           </form>
+                       {% elif task.status == 'Отложена' %}
+                           <form action="" method="post">
+                               {% csrf_token %}
+                               <input type="text" name="resume" style="display: none;">
+                               <button class="button" type="submit">Возобновить</button>
+                           </form>
+                       {% elif task.status == 'На утверждении' %}
+                           <form action="" method="post">
+                               {% csrf_token %}
+                               <input type="text" name="approve" style="display: none;">
+                               <button class="button" type="submit">Утвердить</button>
+                           </form>
+                           <form action="" method="post">
+                               {% csrf_token %}
+                               <div class="form-group">
+                                   <input type="text" required class="material-input" placeholder=" " name="refusal"
+                                       style="height: 18px;">
+                                   <label for="refusal" style="margin-left: 10px;" class="material-label">Причина отказа в
+                                       утверждении</label>
+                                   
+                                   <button class="button" style="background: rgb(233, 35, 35) !important; margin-left: 10px;"
+                                       type="submit">Отказать</button>
+                               </div>
+                           
+                           </form>
+                        
+                       {% endif %}
+                <a class="button" href="{% url 'task_edit' id=task.id %}">Редактировать</a>
+            
+                
+                {% endif %}
+                    {% else %}
+                    {% endif %}
+
+
+                </div>
+                {% else %}
+                <div class="control_panel">
+                    
+                           <form action="" method="post">
+                            {% csrf_token %}
+                            <input type="text" name="new_task" style="display: none;">
+                            <button class="button" style="background: #858585;" type="submit">Повторить задачу</button>
+                        </form>
+                </div>
+                {% endif %}
+            </div>
+            {% if photos != '1' or files != '1' %}
+            <div class="files_task ">
+                {% if photos != '1'  %}
+                <h3>Фото</h3>
+                <div class="images_task">
+                    {% for photo in photos %}
+                    <a href="{{media_root}}/task_dir/{{task.id}}/{{photo}}" data-fancybox="gallery">
+                        <img src="{{media_root}}/task_dir/{{task.id}}/{{photo}}">
+                    </a>
+
+                    {% endfor %}
+                </div>
+
+                {% endif %}
+
+                {% if files != '1'  %}
+                <h3>Файлы</h3>
+                <div class="file_task">
+                    {% for file in files %}
+                    <a target="_blank" href="{{media_root}}/task_dir/{{task.id}}/{{file}}">{{file}}</a>
+                    {% endfor %}
+
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </div>
+        <div class="flex_caption">
+            <div class="comments_history" style=" width: 100vw; ">
+                <div class="tabs">
+                    <div style="border-top-left-radius: 8px;" class="tab active" data-tab="tab1">Комментарии</div>
+                    <div class="tab" data-tab="tab2">История</div>
+                </div>
+                <div class="tab-contents">
+                    <div class="tab-content active" id="tab1">
+                        <div class="comments">
+                            <div class="comment">
+
+                                <div class="comment-header">
+                                    <div class="info">
+                                        <div class="username">Напишите коментарий</div>
+
+                                    </div>
+                                </div>
+                                <form method="post" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <div class="form-group " style=" width: 100%; margin: 0 auto; margin-top: 15px;">
+                                        <textarea type="text" class="material-input" placeholder=" "
+                                            style="width: 95%; height: 50px;" required name="comment"></textarea>
+                                        <label for="big_task" class="material-label">Текст Вашего
+                                            комментария*</label><br>
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 5px;">
+                                        <label class="material-label" for="name">
+
+                                        </label>
+                                        <input class="material-input" type="file" id="imageInput"
+                                            style="border: none; padding: 0px;" name="comment_file" multiple>
+                                        <div class="image-preview" id="imagePreview"></div>
+                                    </div>
+                                    <button type="submit" style="width: 200px;"
+                                        class="material-button">Отправить</button>
+
+
+                                    <div class="comment-footer">
+
+                                    </div>
+                                </form>
+                            </div>
+                            {% load custom_filters %}
+                            {% for com in comment %}
+                            <div class="comment">
+
+                                <div class="comment-header">
+                                    <div class="info">
+                                        <div class="username">{{com.initiator}}</div>
+                                        <div class="timestamp">{{com.date_create}}</div>
+                                    </div>
+                                </div>
+                                <div class="comment-body">
+                                    {{com.description}}
+                                </div>
+                                <div class="comment-footer">
+                                    {% if com.photos %}
+                                        {% for file_comm in com.photos|split:", " %}
+                                        <!-- Используем strip, чтобы убрать лишние пробелы -->
+                                        <a target="_blank" href="{{media_root}}/task_dir/{{task.id}}/{{file_comm}}">{{file_comm}}</a>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+
+                            </div>
+                            {% endfor %}
+
+                        </div>
+                    </div>
+                    <div class="tab-content" id="tab2">
+                        <div class="comments">
+                            {% for hist in history %}
+                            <div class="comment">
+                                <div class="comment-header">
+                                    <div class="info">
+
+                                        <div class="timestamp" style="font-size: 15px; color: #333;">
+                                            {{hist.date_create}}</div>
+                                    </div>
+                                </div>
+                                <div class="comment-body">
+                                    {{hist.description|linebreaksbr}}
+                                </div>
+                                <div class="comment-footer">
+
+                                </div>
+
+                            </div>
+                            {% endfor %}
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+
+            </div>
+            {% if photos != '1' and files != '1' %}
+            <div class="files_task" style="visibility: hidden;">
+            </div>
+            {% endif %}
+        </div>
+
+
+        <style>
+            .image-preview {
+                display: flex;
+                flex-wrap: wrap;
+                margin-top: 10px;
+            }
+
+            .image-preview img {
+                max-width: 100px;
+                margin: 5px;
+            }
+        </style>
+
+
+
+    </div>
+
+    
+
+
+    <div class="popup" id="popup1">
+        <img class="close__modal" src="{% static 'img/close.png' %}"></img>
+        <form method="post">
+            {% csrf_token %}
+            <h3>Укажите причину переноса</h3>
+            <div class="form-group " style=" width: 100%; margin: 0 auto; margin-top: 30px;">
+                <textarea type="text" class="material-input" placeholder=" " style="width: 90%; height: 200px;" required
+                    name="transfer_task"></textarea>
+                <label for="transfer_task" class="material-label">Причина переноса*</label><br>
+            </div>
+            <button type="submit" style="width: 97%; margin-top: 30px;" class="material-button">Отправить</button>
+        </form>
+    </div>
+
+
+
+    <div class="popup" id="popup2">
+        <img class="close__modal" src="{% static 'img/close.png' %}"></img>
+        <form action="" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <h3>Загрузите требуемые файлы </h3>
+            {% for item in require_file %}
+            <div class="form-group" style="margin-top: 15px;">
+                <h4>{{item}}</h4>
+                <input class="material-input" type="file" id="imageInput"
+                    style="border: none; margin-left:-15px; margin-top: -10px;" name="{{item}}">
+
+            </div>
+            {% endfor %}
+            <button type="submit" style="width: 97%; margin-top: 30px;" class="material-button">Отправить</button>
+        </form>
+    </div>
+
+    
+  
+
+
+    {% endblock %}

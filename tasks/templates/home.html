@@ -1,0 +1,158 @@
+{% extends 'base_task.html' %}
+
+{% block content %}
+{% load static %}
+
+
+
+      {% if yourname.userprofile.department.name != 'АСУ' %}
+    
+        <!-- TODO  -->
+        <form id="search-form" class="searh">
+          <button type="submit" class="button searh_button">Поиск</button>
+          <!--<div class="custom-select-container">
+            <select name="status" class="custom-select">
+                <option  value="" disabled selected>Статус</option>
+                <option value="В работе">В работе</option>
+                <option value="Отложена">Отложена</option>
+                <option value="Завершена">Завершена</option>
+                <option value="На утверждении"> На утверждении</option>
+            </select>
+        </div>
+
+          -->
+          <div class="form-group">
+            <input type="text" class="material-input searh_input" id="status" name="status" value="" placeholder=" ">
+            <label for="status" class="material-label">Статус</label>
+          </div>
+          <div class="form-group">
+            <input type="number" class="material-input searh_input" id="idd" name="idd" value="" placeholder=" ">
+            <label for="idd" class="material-label">№ задачи</label>
+          </div>
+          {% if yourname.userprofile.department.name == 'АСУ' %}
+            <div class="form-group">
+              <input type="text" class="material-input searh_input" type="text" id="object" name="obj" value=""
+                placeholder=" ">
+              <label for="object" class="material-label">Объект</label>
+            </div>
+          {% endif %}
+          <div class="form-group">
+            <input type="text" class="material-input searh_input" type="text" id="description" name="description" value=""
+              placeholder=" ">
+            <label for="description" class="material-label">Описание</label>
+          </div>
+          <div class="form-group">
+            <input type="date" class="material-input searh_input" id="date_start" name="date_start" value=""
+              placeholder="">
+            <label for="date_start" class="material-label">Дата создания от</label>
+          </div>
+          <div class="form-group">
+            <input type="date" class="material-input searh_input" id="date_end" name="date_end" value="" placeholder="">
+            <label for="date_end" class="material-label">Дата создания до</label>
+          </div>
+          <div class="form-group">
+            <input class="material-input searh_input" type="text" id="author" name="author" value="" placeholder=" ">
+            <label for="date" class="material-label"> Инициатор </label>
+          </div>
+          <div class="form-group">
+            <input class="material-input searh_input" type="text" id="ispol" name="ispol" value="" placeholder=" ">
+            <label for="ispo;" class="material-label"> Исполнители </label>
+          </div>
+        </form>
+      {% else %}
+      <div class="searh">
+        <form action="" method="post">
+                               {% csrf_token %}
+                               <input type="text" name="search_by_creation_date" style="display: none;">
+                               <button class="button"  type="submit">По дате создания</button>
+        </form>
+        <form action="" method="post">
+                               {% csrf_token %}
+                               <input type="text" name="search_alphabetical" style="display: none;">
+                               <button class="button"  type="submit">По алфавиту</button>
+          </form>
+        <form action="" method="post">
+                               {% csrf_token %}
+                               <input type="text" name="search_object" style="display: none;">
+                               <button class="button"  type="submit">По объектам</button>
+          </form>  
+      </div>
+      {% endif %}
+      <div id="results" class="table" style="margin-top: 5px;">
+
+
+
+
+
+        <div class="tr">
+          <div class="th">№</div>
+          <div class="th" style="padding: 1px;"></div>
+          <div class="th">Статус</div>
+          <div class="th">Дата </div>
+          {% if yourname.userprofile.department.name != 'АСУ' %}
+            <div class="th">Срок</div>
+          {% endif %}
+          {% if yourname.userprofile.department.name == 'АСУ' %}
+          <div class="th">Объект</div>
+          {% endif %}
+          <div class="th">Описание задачи</div>
+          <div class="th">Инициатор</div>
+          <div class="th">Исполнители</div>
+          
+
+        </div>
+        {% for task in tasks %}
+        <div class="tr" style="cursor: pointer;" onclick="window.location='{% url 'task_t' id=task.id %}'">
+
+          <div class="td" style="padding: 0; max-width: 30px;  "> <a href="{% url 'task_t' id=task.id %}"
+              style="width: 100%; display: block; font-weight: bold; height: 105%; padding: 12px; background: none;">{{task.local_id}}</a>
+          </div>
+          <div class="td" style="width: 20px; padding: 5px;">
+            {% if task.is_priory == True %}
+            <span style="font-size: 30px; color: red;">!</span>
+            {% endif %}
+          </div>
+            
+
+          <div class="td" style="width: 70px;">{{task.status}}</div>
+          <div class="td">{{task.date_create|date:"d.m.Y"}}</div>
+          {% if yourname.userprofile.department.name != 'АСУ' %}
+            <div class="td deadline">{{task.date_next|date:"d.m.Y"}}</div>
+          {% endif %}
+          {% if yourname.userprofile.department.name == 'АСУ' %}
+          <div class="td">{{ task.object.name|default:" " }}</div>
+          {% endif %}
+
+          <div class="td" style="max-width: 400px; min-width: 400px;">{{task.description_short}} </div>
+
+          <div class="td">{{task.initiator.first_name}}</div>
+
+          {% if yourname.userprofile.department.name != 'АСУ' %}
+          <div class="td">
+            {% for user in task.executor.all %}
+            {{user.first_name}} {% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="td">{{task.otdels|default:""}}</div>
+          {% endif %}
+         
+
+        </div>
+        {% endfor %}
+      </div>
+
+
+
+  
+
+
+
+
+
+
+
+
+
+
+{% endblock %}

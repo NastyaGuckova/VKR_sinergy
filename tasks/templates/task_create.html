@@ -1,0 +1,1149 @@
+{% extends 'base_task.html' %}
+
+{% block content %}
+{% load static %}
+
+
+
+
+
+
+<form method="post" class="form" method="POST" id="form" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <style>
+        .form {
+            width: calc(100% - 40px) !important;
+        }
+    </style>
+    <div class="form-group">
+
+        <textarea type="text" class="material-input" placeholder=" " required id="textInput" oninput="updateCount()"
+            maxlength="100" name="short_task"></textarea>
+        <label for="short_task" class="material-label">Краткое описание*</label>
+        <div class="mess-text" style="margin-top: 5px;" id="charCount">500</div>
+    </div>
+    <div class="form-group">
+        <textarea type="text" class="material-input" placeholder=" " name="big_task"></textarea>
+        <label for="big_task" class="material-label">Подробное описание</label>
+    </div>
+
+    <h4>Обязательные отчетные документы:</h4>
+    
+    <div style="display: grid; grid-template-rows: 1fr 1fr; grid-template-columns: 1fr 1fr; width: 300px;">
+         <label for="doc1" class="material-checkbox">
+        <input type="checkbox" name="doc" id="doc1" value="Акт" />
+        <span class="custom-checkbox"></span>
+        Акт
+    </label>
+    <label for="doc2" class="material-checkbox">
+        <input type="checkbox" name="doc" id="doc2" value="Фото" />
+        <span class="custom-checkbox"></span>
+        Фото
+    </label>
+    <label for="doc3" class="material-checkbox">
+        <input type="checkbox" name="doc" id="doc3" value="Видео" />
+        <span class="custom-checkbox"></span>
+        Видео
+    </label>
+    <label for="doc4" class="material-checkbox">
+        <input type="checkbox" name="doc" id="doc4" value="Протокол" />
+        <span class="custom-checkbox"></span>
+        Протокол
+    </label>
+</div>
+   
+    <br>
+    <h4>Назначить исполнителя*:</h4>
+   
+
+
+
+
+    <style>
+        
+
+        h3{color: #666666 !important;
+        margin-top: 5px;
+        margin-bottom: 5px;
+        font-weight: normal;
+        font-size: 14px;
+        }
+        #myList,
+        #myList2,
+        #myList3 {
+            display: flex;
+            flex-direction: row;
+            gap: 5px;
+            flex-wrap: wrap;
+            width: 50%;
+            max-width: 500px;
+            overflow-y: auto;
+            min-height: 100px;
+        }
+
+        .selected-list li {
+            position: relative;
+            padding-right: 30px;
+            cursor: move;
+        }
+
+        #selectedList,
+        #selectedList2,
+        #selectedList3 {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 10px;
+            width: 50%;
+            min-height: 30px;
+            max-width: 500px;
+
+        }
+
+        #selectedList li:not(#emptyMessage),  #selectedList2 li:not(#emptyMessage2),
+        #selectedList3 li:not(#emptyMessage3) {
+            display: inline-block;
+            text-align: center;
+            padding: 5px;
+            padding-right: 21px;
+            border: 1px solid #04ac8c;
+            border-radius: 5px;
+            height: 20px;
+            font-size: 11px;
+        }
+
+        #myList label span,
+        #myList2 label span,
+        #myList3 label span{
+            display: inline-block;           
+            text-align: center;
+            padding: 5px;
+            padding-right: 15px;
+            border: 1px solid black;
+            border-radius: 5px;
+            height: 20px;
+            font-size: 11px;
+        }
+
+        .remove-btn {
+            position: relative;
+            right: -105%;
+            top: -11px;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: red;
+            font-weight: bold;
+            width: 20px;
+            height: 20px;
+            text-align: center;
+            border-radius: 50%;
+            background: #ffebee;
+            display: block;
+        }
+
+        input {
+            margin-bottom: 10px;
+            padding: 8px;
+            width: 300px;
+        }
+
+        ul {
+            border: 1px solid #ccc;
+            
+            padding: 10px;
+            list-style: none;
+        }
+
+        li {
+            margin: 4px 0;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        [draggable="true"] {
+            user-select: none;
+        }
+
+        .drag-over {
+            background-color: #f0f8ff;
+            border: 2px dashed #007cba;
+        }
+
+        #emptyMessage, #emptyMessage2, #emptyMessage3 {
+            width: 100% !important;
+            color: #cecece;;
+            font-style: italic;
+            padding: 10px;
+            text-align: center;
+            margin: 0;
+        }
+    </style>
+
+    <h3>Выбранные исполнители:</h3>
+    <ul id="selectedList" class="drop-zone">
+        <li id="emptyMessage">Ни один исполнитель не выбран</li>
+    </ul>
+
+    
+        {% if yourname.userprofile.department.name == 'АСУ' %}
+
+            <h3>Отделы:</h3>
+            <input style="margin-bottom: 5px;" type="text" id="searchInput" placeholder="Фильтр">
+            <ul id="myList">
+                <li data-item="АСУТП" draggable="true">
+                    <label class="checkbox-label">
+                        <input style="display: none;" type="checkbox" name="executor" id="user_ASYTP" value="АСУТП" data-item="АСУТП"> <span>АСУТП</span>
+                    </label>
+                </li>
+                <li data-item="КИПИА" draggable="true">
+                    <label class="checkbox-label">
+                        <input style="display: none;" type="checkbox" name="executor" id="user_KIPia" value="КИПИА" data-item="КИПиа"> <span>КИПиа</span>
+                    </label>
+                </li>
+            </ul>
+
+        {% else %}
+            <h3>Сотрудники:</h3>
+            <input style="margin-bottom: 5px;" type="text" id="searchInput" placeholder="Фильтр">
+            <ul id="myList">
+                {% for item in user_rights  %}
+                <li data-item="{{item.user.first_name}}" draggable="true">
+                    <label class="checkbox-label">
+                        <input style="display: none;" type="checkbox" name="executor" id="user_{{item.user}}" value="{{item.user}}" data-item="{{item.user.first_name}}"> <span>{{item.user.first_name}}</span>
+                    </label>
+                </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+
+    
+
+        <br>
+        {% if yourname.userprofile.department.name != 'АСУ' %}
+        <h4>Назначить ответственного:</h4>
+
+
+
+        <h3>Выбранный ответственный:</h3>
+        <ul id="selectedList2" class="drop-zone">
+            <li id="emptyMessage2">Ответственный не выбран</li>
+        </ul>
+
+    
+
+        <h3>Сотрудники</h>
+        <input type="text" id="searchInput2" placeholder="Фильтр">
+        <ul id="myList2">
+            {% for item in user_rights %}
+            <li data-item="{{item.user.first_name}}" draggable="true">
+                <label class="checkbox-label">
+                    <input style="display: none;" type="radio" name="responsible" value="{{item.user}}" class="radio-input" data-item="{{item.user.first_name}}">
+                    <span>{{item.user.first_name}}</span>
+                </label>
+            </li>
+            {% endfor %}
+        </ul>
+
+        {% endif %}
+
+        {% if yourname.userprofile.department.name != 'АСУ' %}
+        <br>
+        <br>
+        <div class="form-group">
+            <input type="date" class="material-input" type="text" id="date" name="date" value="{{yourname}}" required
+                placeholder=" ">
+            <label for="date" class="material-label">Указать срок* </label>
+            <div class="mess-text">Срок до которого задача должна быть выполнена</div>
+        </div>
+
+        {% endif %}
+        <br>
+        {% if yourname.userprofile.department.name == 'АСУ' %}
+        <h4>Выбрать объект*:</h4>
+
+        <h3>Выбранный объект:</h3>
+        <ul id="selectedList3" class="drop-zone">
+            <li id="emptyMessage3">Объект не выбран</li>
+        </ul>
+
+        <h3>Объекты</h3>
+        <input type="text" id="searchInput3" name="object_filter" placeholder="Фильтр">
+        <div class="mess-text" style="width: 400px;">Если объект отсутствует в перечне, то Вы можете добавить новый объект черех фильтр. Yапишите название объекта, а поле выбора оставьте пустым.</div>
+        <ul id="myList3">
+            {% for item in objects %}
+            <li data-item="{{ item.name }}" draggable="true">
+                <label class="checkbox-label">
+                    <input
+                        style="display:none;"
+                        type="radio"
+                        name="object"
+                        value="{{ item.id }}"
+                        class="radio-input"
+                        data-item="{{ item.name }}">
+                    <span>{{ item.name }}</span>
+                </label>
+            </li>
+            {% endfor %}
+        </ul>
+            <script>
+                // === ТРЕТИЙ КОМПОНЕНТ: ОДИНОЧНЫЙ ВЫБОР (ОБЪЕКТ) ===
+
+                const searchInput3 = document.getElementById('searchInput3');
+                const myList3 = document.getElementById('myList3');
+                const selectedList3 = document.getElementById('selectedList3');
+                const emptyMessage3 = document.getElementById('emptyMessage3');
+
+                // Поиск
+                searchInput3.addEventListener('input', function () {
+                    const searchText = this.value.toLowerCase();
+                
+                    myList3.querySelectorAll('li').forEach(li => {
+                        if (li === emptyMessage3) return;
+                    
+                        const itemText = li.dataset.item;
+                        if (!itemText) return;
+                    
+                        li.style.display = itemText.toLowerCase().includes(searchText) ? '' : 'none';
+                    });
+                });
+
+                // Drag & Drop
+                function setupDropZone3(dropZone, onDrop) {
+                    dropZone.addEventListener('dragover', e => {
+                        e.preventDefault();
+                        dropZone.classList.add('drag-over');
+                    });
+                
+                    dropZone.addEventListener('dragleave', () => {
+                        dropZone.classList.remove('drag-over');
+                    });
+                
+                    dropZone.addEventListener('drop', e => {
+                        e.preventDefault();
+                        dropZone.classList.remove('drag-over');
+                    
+                        const itemText = e.dataTransfer.getData('text/plain');
+                    
+                        if (itemText)
+                            onDrop(itemText);
+                    });
+                }
+
+                setupDropZone3(selectedList3, addItemToSelected3);
+                setupDropZone3(myList3, removeItemFromSelected3);
+
+                // Добавление
+                function addItemToSelected3(itemText) {
+                
+                    const current = selectedList3.querySelector('li[data-item]');
+                
+                    if (current) {
+                        const currentItem = current.dataset.item;
+                    
+                        current.remove();
+                    
+                        setCheckbox3(currentItem, false);
+                        showCheckboxLabel3(currentItem);
+                    }
+                
+                    if (emptyMessage3.parentNode === selectedList3)
+                        selectedList3.removeChild(emptyMessage3);
+                
+                    const li = document.createElement('li');
+                
+                    li.dataset.item = itemText;
+                    li.textContent = itemText;
+                    li.draggable = true;
+                
+                    const removeBtn = document.createElement('span');
+                
+                    removeBtn.textContent = '×';
+                    removeBtn.className = 'remove-btn';
+                
+                    removeBtn.addEventListener('click', function () {
+                        li.remove();
+                    
+                        setCheckbox3(itemText, false);
+                        showCheckboxLabel3(itemText);
+                    
+                        updateEmptyMessage3();
+                    });
+                
+                    li.appendChild(removeBtn);
+                
+                    selectedList3.appendChild(li);
+                
+                    setCheckbox3(itemText, true);
+                    hideCheckboxLabel3(itemText);
+                
+                    li.addEventListener('dragstart', e => {
+                        e.dataTransfer.setData('text/plain', itemText);
+                        e.dataTransfer.effectAllowed = 'move';
+                    });
+                
+                    updateEmptyMessage3();
+                }
+
+                // Удаление
+                function removeItemFromSelected3(itemText) {
+                
+                    const el = selectedList3.querySelector(`li[data-item="${itemText}"]`);
+                
+                    if (el) {
+                        el.remove();
+                    
+                        setCheckbox3(itemText, false);
+                        showCheckboxLabel3(itemText);
+                    }
+                
+                    updateEmptyMessage3();
+                }
+
+                // Скрытие текста
+                function hideCheckboxLabel3(itemText) {
+                
+                    const span = document.querySelector(`#myList3 li[data-item="${itemText}"] .checkbox-label span`);
+                
+                    if (span)
+                        span.style.display = 'none';
+                }
+
+                function showCheckboxLabel3(itemText) {
+                
+                    const span = document.querySelector(`#myList3 li[data-item="${itemText}"] .checkbox-label span`);
+                
+                    if (span)
+                        span.style.display = '';
+                }
+
+                function setCheckbox3(itemText, checked) {
+                
+                    const radio = document.querySelector(`#myList3 input[data-item="${itemText}"]`);
+                
+                    if (radio)
+                        radio.checked = checked;
+                }
+
+                // Drag из списка
+                myList3.addEventListener('dragstart', e => {
+                
+                    const target = e.target.closest('li');
+                
+                    if (!target || !target.dataset.item)
+                        return;
+                
+                    e.dataTransfer.setData('text/plain', target.dataset.item);
+                    e.dataTransfer.effectAllowed = 'copyMove';
+                });
+
+                selectedList3.addEventListener('dragstart', e => {
+                
+                    const target = e.target.closest('li');
+                
+                    if (!target || !target.dataset.item)
+                        return;
+                
+                    e.dataTransfer.setData('text/plain', target.dataset.item);
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                // Клик
+                myList3.addEventListener('click', function (e) {
+                
+                    const target = e.target;
+                
+                    let radio;
+                    let itemText;
+                
+                    if (target.type === 'radio') {
+                        radio = target;
+                        itemText = radio.dataset.item;
+                    } else {
+                    
+                        const li = target.closest('li');
+                    
+                        if (!li || !li.dataset.item)
+                            return;
+                    
+                        itemText = li.dataset.item;
+                        radio = li.querySelector('input[type="radio"]');
+                    }
+                
+                    const exists = !!selectedList3.querySelector(`li[data-item="${itemText}"]`);
+                
+                    if (radio.checked && !exists)
+                        addItemToSelected3(itemText);
+                
+                    else if (!radio.checked && exists)
+                        removeItemFromSelected3(itemText);
+                });
+
+                // Сообщение
+                function updateEmptyMessage3() {
+                
+                    const hasItems = !!selectedList3.querySelector('li[data-item]');
+                
+                    if (hasItems) {
+                    
+                        if (emptyMessage3.parentNode === selectedList3)
+                            selectedList3.removeChild(emptyMessage3);
+                    
+                    } else {
+                    
+                        if (!emptyMessage3.parentNode || emptyMessage3.parentNode !== selectedList3)
+                            selectedList3.appendChild(emptyMessage3);
+                    }
+                }
+
+                // Инициализация
+                window.addEventListener('load', function () {
+                
+                    document.querySelectorAll('#myList3 input[type="radio"]').forEach(radio => {
+                        radio.checked = false;
+                    });
+                
+                    const selected = selectedList3.querySelector('li[data-item]');
+                
+                    if (selected) {
+                    
+                        const itemText = selected.dataset.item;
+                    
+                        const radio = document.querySelector(`#myList3 input[data-item="${itemText}"]`);
+                    
+                        if (radio)
+                            radio.checked = true;
+                    
+                        hideCheckboxLabel3(itemText);
+                    }
+                
+                    updateEmptyMessage3();
+                });
+            </script>
+            {% endif  %}
+
+    <h4> Прикрепить фотографии:</h4>
+    <div class="form-group">
+        <label class="material-label" for="name">
+
+        </label>
+        <input class="material-input" type="file" id="imageInput" style="border: none;" name="images" accept="image/*"
+            multiple>
+        <div class="image-preview" id="imagePreview"></div>
+    </div>
+    <h4> Прикрепить Файлы:</h4>
+    <div class="form-group">
+        <label class="material-label" for="doc_upload">
+
+        </label>
+        <input class="material-input" type="file" id="imageInput" style="border: none;" name="doc_upload" multiple>
+        <div class="image-preview" id="imagePreview"></div>
+    </div>
+   
+
+
+    <h4>Добавить разделы задачи</h4>
+    <div class="mess-text">Сохраняются только заполненные разделы</div>
+    <br>
+    <div class="chapter_task">
+
+
+        <div class="form-group">
+            <textarea type="text" class="material-input" placeholder=" " id="description_section1" maxlength="500"
+                name="descriptionsection_1"></textarea>
+            <label for="description_section1" class="material-label">1 раздел. Описание*</label>
+
+        </div>
+        <div class="form-group">
+            <input type="date" class="material-input" placeholder=" " id="date_section1" name="datesection_1">
+            <label for="date_section1" class="material-label">1 раздел. Дата дедлайна
+            </label>
+        </div>
+
+    </div>
+
+    <div id="inputs-container">
+        <!-- Сюда будут добавляться группы инпутов  tgISBMGS3F880-->
+    </div>
+    <button type="button" class="material-button" style="background: #858585; width: 200px; font-size: 10px;"
+        id="add-input-button">Добавить раздел</button>
+    <br>
+    <br>
+    <h4 style="display: flex; line-height: 30px;">Приоритетная задача 
+        <label for="option4" class="material-checkbox" style="margin-top: 6px;"">
+        <input type="checkbox" name="is_priory" id="option4"  />
+        <span class="custom-checkbox"></span>
+
+    </label>
+   </h4>
+    
+   
+    
+   
+    <h4 style="display: flex; line-height: 30px;">Требовать мое утвержение для завершения задачи
+        <label style="width: 200px; margin-top: 6px;"  for="option3" class="material-checkbox">
+            <input type="checkbox" name="require_approval" id="option3" checked />
+            <span class="custom-checkbox"></span>
+        </label>
+    </h4>
+    
+    <div class="form-divider"></div>
+    <button type="submit" class="material-button">Создать</button>
+
+</form>
+
+
+</div>
+<style>
+    .image-preview {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    .image-preview img {
+        border-radius: 10px;
+        max-width: 100px;
+        margin: 5px;
+    }
+</style>
+
+<template id="input-group-template">
+
+    <div class="chapter_task">
+
+
+        <div class="form-group">
+            <textarea type="text" class="material-input" placeholder=" " id="description_section" maxlength="500"
+                name="descriptionsection_"></textarea>
+            <label for="description_section" class="material-label"> раздел. Описание*</label>
+
+        </div>
+        <div class="form-group">
+            <input type="date" class="material-input" placeholder=" " id="date_section" name="datesection_">
+            <label for="date_section" class="material-label"> раздел. Дата дедлайна*
+            </label>
+        </div>
+
+    </div>
+
+
+    <br>
+
+    </div>
+</template>
+
+<script>
+    // === ФУНКЦИЯ: Скрыть исполнителей из списка ответственных ===
+    function updateResponsibleListVisibility() {
+        const selectedExecutors = Array.from(document.querySelectorAll('#selectedList li[data-item]'))
+            .map(li => li.dataset.item);
+
+        document.querySelectorAll('#myList2 li').forEach(li => {
+            if (li === document.getElementById('emptyMessage2')) return;
+            const itemText = li.dataset.item;
+            if (!itemText) return;
+
+            const searchValue = document.getElementById('searchInput2').value.toLowerCase();
+            const matchesSearch = itemText.toLowerCase().includes(searchValue);
+
+            if (selectedExecutors.includes(itemText)) {
+                li.style.display = 'none';
+                // Если этот человек был выбран как ответственный — снимаем выбор
+                const radio = li.querySelector('input[type="radio"]');
+                if (radio && radio.checked) {
+                    radio.checked = false;
+                    const responsibleLi = document.querySelector('#selectedList2 li[data-item="' + itemText + '"]');
+                    if (responsibleLi) responsibleLi.remove();
+                    updateEmptyMessage2();
+                }
+            } else {
+                li.style.display = matchesSearch ? '' : 'none';
+            }
+        });
+    }
+
+    // === ПЕРВЫЙ КОМПОНЕНТ: МНОЖЕСТВЕННЫЙ ВЫБОР (ИСПОЛНИТЕЛИ) ===
+    const searchInput = document.getElementById('searchInput');
+    const myList = document.getElementById('myList');
+    const selectedList = document.getElementById('selectedList');
+    const emptyMessage = document.getElementById('emptyMessage');
+
+    // 1. Поиск в списке исполнителей
+    searchInput.addEventListener('input', function () {
+        const searchText = this.value.toLowerCase();
+        const items = myList.querySelectorAll('li');
+        items.forEach(li => {
+            if (li === emptyMessage) return;
+            const text = li.textContent.trim().toLowerCase();
+            li.style.display = text.includes(searchText) ? '' : 'none';
+        });
+    });
+
+    // 2. Зона сброса (drag & drop)
+    function setupDropZone(dropZone, onDrop) {
+        dropZone.addEventListener('dragover', e => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const itemText = e.dataTransfer.getData('text/plain');
+            if (itemText) onDrop(itemText);
+        });
+    }
+
+    setupDropZone(selectedList, addItemToSelected);
+    setupDropZone(myList, removeItemFromSelected);
+
+    // 3. Добавление в выбранные
+    function addItemToSelected(itemText) {
+        const exists = Array.from(selectedList.children).some(li => li.dataset?.item === itemText);
+        if (exists) {
+            alert('Этот элемент уже добавлен!');
+            return;
+        }
+
+        if (emptyMessage.parentNode === selectedList) {
+            selectedList.removeChild(emptyMessage);
+        }
+
+        const li = document.createElement('li');
+        li.dataset.item = itemText;
+        li.textContent = itemText;
+        li.draggable = true;
+
+        const removeBtn = document.createElement('span');
+        removeBtn.textContent = '×';
+        removeBtn.className = 'remove-btn';
+        removeBtn.addEventListener('click', function () {
+            li.remove();
+            setCheckbox(itemText, false);
+            showCheckboxLabel(itemText);
+            updateEmptyMessage();
+            updateResponsibleListVisibility(); // Обновляем список ответственных
+        });
+
+        li.appendChild(removeBtn);
+        selectedList.appendChild(li);
+        setCheckbox(itemText, true);
+        hideCheckboxLabel(itemText);
+
+        li.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('text/plain', itemText);
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        updateEmptyMessage();
+        updateResponsibleListVisibility(); // ← ВАЖНО: вызов здесь
+    }
+
+    // 4. Удаление из выбранных
+    function removeItemFromSelected(itemText) {
+        const el = selectedList.querySelector(`li[data-item="${itemText}"]`);
+        if (el) {
+            el.remove();
+            setCheckbox(itemText, false);
+            showCheckboxLabel(itemText);
+        }
+        updateEmptyMessage();
+        updateResponsibleListVisibility(); // ← и здесь
+    }
+
+    // 5. Скрытие span
+    function hideCheckboxLabel(itemText) {
+        const span = document.querySelector(`#myList li[data-item="${itemText}"] .checkbox-label span`);
+        if (span) span.style.display = 'none';
+    }
+
+    function showCheckboxLabel(itemText) {
+        const span = document.querySelector(`#myList li[data-item="${itemText}"] .checkbox-label span`);
+        if (span) span.style.display = '';
+    }
+
+    function setCheckbox(itemText, checked) {
+        const checkbox = document.querySelector(`#myList input[data-item="${itemText}"]`);
+        if (checkbox) checkbox.checked = checked;
+    }
+
+    // 6. Перетаскивание из myList
+    myList.addEventListener('dragstart', e => {
+        const target = e.target.closest('li');
+        if (!target || !target.dataset.item) return;
+        const itemText = target.dataset.item;
+        e.dataTransfer.setData('text/plain', itemText);
+        e.dataTransfer.effectAllowed = 'copyMove';
+    });
+
+    selectedList.addEventListener('dragstart', e => {
+        const target = e.target.closest('li');
+        if (!target || !target.dataset.item) return;
+        const itemText = target.dataset.item;
+        e.dataTransfer.setData('text/plain', itemText);
+        e.dataTransfer.effectAllowed = 'move';
+    });
+
+    // 7. Клик по элементу
+    myList.addEventListener('click', function (e) {
+        const target = e.target;
+        let checkbox, itemText;
+        if (target.type === 'checkbox') {
+            checkbox = target;
+            itemText = checkbox.dataset.item;
+        } else {
+            const li = target.closest('li');
+            if (!li || !li.dataset.item) return;
+            itemText = li.dataset.item;
+            checkbox = li.querySelector('input[type="checkbox"]');
+        }
+        const exists = Array.from(selectedList.children).some(li => li.dataset?.item === itemText);
+        if (checkbox.checked && !exists) {
+            addItemToSelected(itemText);
+        } else if (!checkbox.checked && exists) {
+            removeItemFromSelected(itemText);
+        }
+    });
+
+    // 8. Управление сообщением "Ни один не выбран"
+    function updateEmptyMessage() {
+        const hasItems = Array.from(selectedList.children).some(li => li.dataset?.item);
+        if (hasItems) {
+            if (emptyMessage.parentNode === selectedList) {
+                selectedList.removeChild(emptyMessage);
+            }
+        } else {
+            if (!emptyMessage.parentNode || emptyMessage.parentNode !== selectedList) {
+                selectedList.appendChild(emptyMessage);
+            }
+        }
+    }
+
+    // Инициализация при загрузке
+    window.addEventListener('load', function () {
+        document.querySelectorAll('#myList input[type="checkbox"]').forEach(cb => cb.checked = false);
+        document.querySelectorAll('#selectedList li[data-item]').forEach(li => {
+            const itemText = li.dataset.item;
+            const checkbox = document.querySelector(`#myList input[data-item="${itemText}"]`);
+            if (checkbox) checkbox.checked = true;
+            hideCheckboxLabel(itemText);
+        });
+        updateEmptyMessage();
+
+        // === ВАЖНО: инициализируем скрытие из списка ответственных ===
+        updateResponsibleListVisibility();
+    });
+</script>
+
+<script>
+    // === ВТОРОЙ КОМПОНЕНТ: ОДИНОЧНЫЙ ВЫБОР (ОТВЕТСТВЕННЫЙ) ===
+    const searchInput2 = document.getElementById('searchInput2');
+    const myList2 = document.getElementById('myList2');
+    const selectedList2 = document.getElementById('selectedList2');
+    const emptyMessage2 = document.getElementById('emptyMessage2');
+
+    // МОДИФИЦИРОВАННЫЙ поиск: учитывает скрытие исполнителей
+    searchInput2.addEventListener('input', function () {
+        const searchText = this.value.toLowerCase();
+        const selectedExecutors = Array.from(document.querySelectorAll('#selectedList li[data-item]'))
+            .map(li => li.dataset.item);
+
+        document.querySelectorAll('#myList2 li').forEach(li => {
+            if (li === emptyMessage2) return;
+            const itemText = li.dataset.item;
+            if (!itemText) return;
+
+            const matchesSearch = itemText.toLowerCase().includes(searchText);
+            li.style.display = selectedExecutors.includes(itemText) || !matchesSearch ? 'none' : '';
+        });
+    });
+
+    // Зона сброса
+    function setupDropZone2(dropZone, onDrop) {
+        dropZone.addEventListener('dragover', e => {
+            e.preventDefault();
+            dropZone.classList.add('drag-over');
+        });
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('drag-over');
+        });
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('drag-over');
+            const itemText = e.dataTransfer.getData('text/plain');
+            if (itemText) onDrop(itemText);
+        });
+    }
+
+    setupDropZone2(selectedList2, addItemToSelected2);
+    setupDropZone2(myList2, removeItemFromSelected2);
+
+    // Добавление (с заменой)
+    function addItemToSelected2(itemText) {
+        const current = selectedList2.querySelector('li[data-item]');
+        if (current) {
+            const currentItemText = current.dataset.item;
+            current.remove();
+            setCheckbox2(currentItemText, false);
+            showCheckboxLabel2(currentItemText);
+        }
+
+        if (emptyMessage2.parentNode === selectedList2) {
+            selectedList2.removeChild(emptyMessage2);
+        }
+
+        const li = document.createElement('li');
+        li.dataset.item = itemText;
+        li.textContent = itemText;
+        li.draggable = true;
+
+        const removeBtn = document.createElement('span');
+        removeBtn.textContent = '×';
+        removeBtn.className = 'remove-btn';
+        removeBtn.addEventListener('click', function () {
+            li.remove();
+            setCheckbox2(itemText, false);
+            showCheckboxLabel2(itemText);
+            updateEmptyMessage2();
+        });
+
+        li.appendChild(removeBtn);
+        selectedList2.appendChild(li);
+        setCheckbox2(itemText, true);
+        hideCheckboxLabel2(itemText);
+
+        li.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('text/plain', itemText);
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        updateEmptyMessage2();
+    }
+
+    // Удаление
+    function removeItemFromSelected2(itemText) {
+        const el = selectedList2.querySelector(`li[data-item="${itemText}"]`);
+        if (el) {
+            el.remove();
+            setCheckbox2(itemText, false);
+            showCheckboxLabel2(itemText);
+        }
+        updateEmptyMessage2();
+    }
+
+    // Скрытие/показ
+    function hideCheckboxLabel2(itemText) {
+        const span = document.querySelector(`#myList2 li[data-item="${itemText}"] .checkbox-label span`);
+        if (span) span.style.display = 'none';
+    }
+
+    function showCheckboxLabel2(itemText) {
+        const span = document.querySelector(`#myList2 li[data-item="${itemText}"] .checkbox-label span`);
+        if (span) span.style.display = '';
+    }
+
+    function setCheckbox2(itemText, checked) {
+        const checkbox = document.querySelector(`#myList2 input[data-item="${itemText}"]`);
+        if (checkbox) checkbox.checked = checked;
+    }
+
+    // Перетаскивание
+    myList2.addEventListener('dragstart', e => {
+        const target = e.target.closest('li');
+        if (!target || !target.dataset.item) return;
+        const itemText = target.dataset.item;
+        e.dataTransfer.setData('text/plain', itemText);
+        e.dataTransfer.effectAllowed = 'copyMove';
+    });
+
+    selectedList2.addEventListener('dragstart', e => {
+        const target = e.target.closest('li');
+        if (!target || !target.dataset.item) return;
+        const itemText = target.dataset.item;
+        e.dataTransfer.setData('text/plain', itemText);
+        e.dataTransfer.effectAllowed = 'move';
+    });
+
+    // Клик
+    myList2.addEventListener('click', function (e) {
+        const target = e.target;
+        let checkbox, itemText;
+        if (target.type === 'radio') {
+            checkbox = target;
+            itemText = checkbox.dataset.item;
+        } else {
+            const li = target.closest('li');
+            if (!li || !li.dataset.item) return;
+            itemText = li.dataset.item;
+            checkbox = li.querySelector('input[type="radio"]');
+        }
+        const exists = !!selectedList2.querySelector(`li[data-item="${itemText}"]`);
+        if (checkbox.checked && !exists) {
+            addItemToSelected2(itemText);
+        } else if (!checkbox.checked && exists) {
+            removeItemFromSelected2(itemText);
+        }
+    });
+
+    // Сообщение
+    function updateEmptyMessage2() {
+        const hasItems = !!selectedList2.querySelector('li[data-item]');
+        if (hasItems) {
+            if (emptyMessage2.parentNode === selectedList2) {
+                selectedList2.removeChild(emptyMessage2);
+            }
+        } else {
+            if (!emptyMessage2.parentNode || emptyMessage2.parentNode !== selectedList2) {
+                selectedList2.appendChild(emptyMessage2);
+            }
+        }
+    }
+
+    // Инициализация при загрузке
+    window.addEventListener('load', function () {
+        document.querySelectorAll('#myList2 input[type="radio"]').forEach(radio => radio.checked = false);
+        const selected = selectedList2.querySelector('li[data-item]');
+        if (selected) {
+            const itemText = selected.dataset.item;
+            const radio = document.querySelector(`#myList2 input[data-item="${itemText}"]`);
+            if (radio) radio.checked = true;
+            hideCheckboxLabel2(itemText);
+        }
+        updateEmptyMessage2();
+        // Запуск синхронизации после инициализации обоих списков
+        updateResponsibleListVisibility();
+    });
+</script>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+
+    imageInput.addEventListener('change', function () {
+        imagePreview.innerHTML = ''; // Очистить предыдущий просмотр
+        const files = Array.from(imageInput.files);
+
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                imagePreview.appendChild(img);
+            }
+            reader.readAsDataURL(file);
+        });
+    });
+
+    // Обработчик нажатия кнопки "Отправить" (для примера)
+
+
+
+    function updateCount() {
+        const inputField = document.getElementById('textInput');
+        const countDisplay = document.getElementById('charCount');
+        const currentCount = 500 - inputField.value.length;
+
+        countDisplay.textContent = currentCount
+    }
+</script>
+<script>
+    document.getElementById('form').addEventListener('submit', function (event) {
+        const checkboxes = document.querySelectorAll('input[name="executor"]');
+        let isChecked = false;
+
+        checkboxes.forEach((checkbox) => {
+            if (checkbox.checked) {
+                isChecked = true;
+            }
+        });
+
+        if (!isChecked) {
+            event.preventDefault();
+            alert('Вы должны выбрать хотя бы одного исполнителя.');
+        }
+    });
+</script>
+
+{% if yourname.userprofile.department.name == 'АСУ' %}
+
+    <script>
+        document.getElementById('form').addEventListener('submit', function (event) {
+        const objectSelected = document.querySelector('input[name="object"]:checked');
+        const objectFilter = document.querySelector('input[name="object_filter"]');
+
+        if (!objectSelected && (!objectFilter || objectFilter.value.trim() === '')) {
+            event.preventDefault();
+            alert('Вы должны выбрать объект.');
+        }
+    });
+    </script>
+
+{% endif %}
+
+<script>
+    function resetRadios() {
+        // Снимаем выбор у всех радио-кнопок
+        const radios = document.querySelectorAll('input[type="radio"]');
+        radios.forEach(radio => {
+            radio.checked = false;
+        });
+    }
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let counter = 2; // Счетчик для уникальных имен
+
+        document.getElementById('add-input-button').addEventListener('click', function () {
+            const container = document.getElementById('inputs-container');
+            const template = document.getElementById('input-group-template');
+
+            if (!container || !template) {
+                console.error('Контейнер или шаблон не найдены!');
+                return;
+            }
+
+            // Клонируем шаблон
+            const clone = document.importNode(template.content, true);
+
+            // Обновляем id, name, for и текст label
+            const inputs = clone.querySelectorAll('input, textarea');
+            const labels = clone.querySelectorAll('label');
+
+            inputs.forEach((input, index) => {
+                const originalName = input.getAttribute('name'); // Получаем исходное имя (например, "short_task_")
+                const originalId = input.getAttribute('id'); // Получаем исходный id (например, "textInput")
+
+                // Обновляем name и id
+                input.setAttribute('name', `${originalName}${counter}`);
+                input.setAttribute('id', `${originalId}${counter}`);
+
+                // Обновляем атрибут for у соответствующего label
+                const label = labels[index];
+                label.setAttribute('for', `${originalId}${counter}`);
+
+                // Обновляем текст label (добавляем счетчик в начало)
+                label.textContent = `${counter}. ${label.textContent}`;
+            });
+
+            // Добавляем клонированную группу в контейнер
+            container.appendChild(clone);
+
+            // Увеличиваем счетчик для следующей группы
+            counter++;
+        });
+    });
+</script>
+</div>
+
+{% endblock %}
+
+<!--410 na 130 --> 

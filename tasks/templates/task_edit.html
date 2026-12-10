@@ -1,0 +1,342 @@
+{% extends 'base_task.html' %}
+
+{% block content %}
+{% load static %}
+
+    <style>
+        .menu_top{
+            height: 55px !important;
+        }
+    </style>
+
+        <div class="flex_caption">
+
+            <div style="width: 100vw; background: white; border-radius: 8px;  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5); margin-top: 5px;">
+                <form action="" id="form" method="post">
+                    {% csrf_token %}
+                    <div class="table table_task" style="box-shadow: none;">
+
+
+
+                        <div class="tr">
+                            <div class="td">Исполнители:</div>
+                            <div class="td">
+
+                                {% for item in user_rights %}
+                                <label for="user_{{item.user}}" class="material-checkbox">
+                                    {% if item.user in rights %}
+                                    <input type="checkbox" name="executor"  checked id="user_{{item.user}}" value="{{item.user}}" />
+                                    {% else %}
+                                    <input type="checkbox" name="executor"  id="user_{{item.user}}" value="{{item.user}}" />
+                                    {% endif %}
+                                    <span class="custom-checkbox"></span>
+                                    {{item.user}}
+                                </label>
+                                {% endfor %}</div>
+
+                        </div>
+                        <div class="tr">
+                            <div class="td">Срок выполнения:</div>
+                            <div class="td" style="margin-top: 16px;">
+
+                                <input type="date" id="name" class="material-input" id="date" name="date"
+                                    value='{{task.date_next|date:"Y-m-d"}}' required placeholder=" ">
+                            </div>
+
+                        </div>
+
+
+
+                        <div class="tr">
+                            <div class="td" style="width: 190px;"> Краткое описание:</div>
+                            <div class="td"> <textarea type="text" class="material-input" placeholder=" " required
+                                    id="textInput" oninput="updateCount()" maxlength="100"
+                                    name="short_task">{{task.description_short}}</textarea></div>
+                        </div>
+                        <div class="tr">
+                            <div class="td" style="width: 190px;"> Подробное описание </div>
+                            <div class="td"> <textarea type="text" class="material-input" placeholder=" "
+                                    name="big_task">{{task.description}}</textarea></div>
+                        </div>
+                        <div class="tr">
+                            <div class="td" style="width: 190px;"> Требующиеся отчетные документы:</div>
+                            <div class="td">
+                                <label for="doc1" class="material-checkbox">
+                                    {% if 'Акт' in require_file %}
+                                    <input type="checkbox" checked name="doc" id="doc1" value="Акт" />
+                                    {% else %}
+                                    <input type="checkbox" name="doc" id="doc1" value="Акт" />
+                                    {% endif %}
+                                    <span class="custom-checkbox"></span>
+                                    Акт
+                                </label>
+                                <label for="doc2" class="material-checkbox">
+                                    {% if 'Фото' in require_file %}
+                                    <input type="checkbox" checked name="doc" id="doc2" value="Фото" />
+                                    {% else %}
+                                    <input type="checkbox" name="doc" id="doc2" value="Фото" />
+                                    {% endif %}
+                                    <span class="custom-checkbox"></span>
+                                    Фото
+                                </label>
+                                <label for="doc3" class="material-checkbox">
+                                    {% if 'Видео' in require_file %}
+                                    <input type="checkbox" checked name="doc" id="doc3" value="Видео" />
+                                    {% else %}
+                                    <input type="checkbox" name="doc" id="doc3" value="Видео" />
+                                    {% endif %}
+                                    <span class="custom-checkbox"></span>
+                                    Видео
+                                </label>
+                                <label for="doc4" class="material-checkbox">
+                                    {% if 'Протокол' in require_file %}
+                                    <input type="checkbox" checked name="doc" id="doc4" value="Протокол" />
+                                    {% else %}
+                                    <input type="checkbox" name="doc" id="doс4" value="Протокол" />
+                                    <span class="custom-checkbox"></span>
+                                    {% endif %}
+                                    Протокол
+                                </label>
+
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div class="control_panel">
+
+                        <button class="button" type="submit">Сохранить</button>
+                </form>
+            </div>
+        </div>
+        {% if photos != '1' and files != '1' %}
+            <div class="files_task ">
+                {% if photos != '1'  %}
+                <h3>Фото</h3>
+                <div class="images_task">
+                    {% for photo in photos %}
+                    <a href="{{media_root}}{{task.id}}/{{photo}}" data-fancybox="gallery">
+                        <img src="{{media_root}}{{task.id}}/{{photo}}">
+                    </a>
+
+                    {% endfor %}
+                </div>
+
+                {% endif %}
+
+                {% if files != '1'  %}
+                <h3>Файлы</h3>
+                <div class="file_task">
+                    {% for file in files %}
+                    <a href="{{media_root}}{{task.id}}/{{file}}">{{file}}</a>
+                    {% endfor %}
+
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+    </div>
+    <div class="flex_caption">
+
+        <div class="files_task" style="visibility: hidden;">
+        </div>
+
+    </div>
+
+
+    <style>
+        .image-preview {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .image-preview img {
+            max-width: 100px;
+            margin: 5px;
+        }
+    </style>
+
+
+
+</div>
+
+
+
+
+<div class="popup" id="popup1">
+    <img class="close__modal" src="{% static 'img/close.png' %}"></img>
+    <form method="post">
+        {% csrf_token %}
+        <h3>Укажите причину переноса</h3>
+        <div class="form-group " style=" width: 100%; margin: 0 auto; margin-top: 30px;">
+            <textarea type="text" class="material-input" placeholder=" " style="width: 90%; height: 200px;" required
+                name="transfer_task"></textarea>
+            <label for="transfer_task" class="material-label">Причина переноса*</label><br>
+        </div>
+        <button type="submit" style="width: 97%; margin-top: 30px;" class="material-button">Отправить</button>
+    </form>
+</div>
+
+
+
+<div class="popup" id="popup2">
+    <img class="close__modal" src="{% static 'img/close.png' %}"></img>
+    <form action="" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <h3>Загрузите требуемые файлы </h3>
+        {% for item in require_file %}
+        <div class="form-group" style="margin-top: 15px;">
+            <h4>{{item}}</h4>
+            <input class="material-input" type="file" id="imageInput"
+                style="border: none; margin-left:-15px; margin-top: -10px;" name="{{item}}">
+
+        </div>
+        {% endfor %}
+        <button type="submit" style="width: 97%; margin-top: 30px;" class="material-button">Отправить</button>
+    </form>
+</div>
+
+
+<script>
+    const tabs = document.querySelectorAll('.tab');
+    const contents = document.querySelectorAll('.tab-content');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            // Удаляем активные классы
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active'));
+
+            // Добавляем активный класс к текущей вкладке
+            tab.classList.add('active');
+            const target = document.getElementById(tab.dataset.tab);
+            target.classList.add('active');
+        });
+    });
+
+    $(function () {
+
+        /* Модальное окно */
+        var popupsToggle = document.querySelectorAll('#open-popup'),
+            popupClose = document.querySelectorAll('.close__modal');
+
+        popupsToggle.forEach(function (item) {
+            item.addEventListener('click', function () {
+                var popupName = item.getAttribute('data-popup');
+                document.getElementById(popupName).style.display = "block";
+            });
+        });
+
+        popupClose.forEach(function (item) {
+            item.addEventListener('click', function () {
+                var popup = item.closest('.popup');
+                popup.style.display = "none";
+            });
+        });
+
+
+
+
+
+    });
+
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+
+    imageInput.addEventListener('change', function () {
+        imagePreview.innerHTML = ''; // Очистить предыдущий просмотр
+        const files = Array.from(imageInput.files);
+
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                imagePreview.appendChild(img);
+            }
+            reader.readAsDataURL(file);
+        });
+    });
+</script>
+
+<script src="{% static 'js/funcy.js' %}"></script>
+
+<script>
+    // Функция для получения значения параметра из URL
+    function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    // Функция для создания и отображения попапа
+    function showPopup(message, color) {
+        // Создаем элемент попапа
+        const popup = document.createElement('div');
+        popup.className = 'popup-messege';
+        popup.textContent = message;
+
+        // Добавляем стили для попапа
+        popup.style.position = 'fixed';
+
+
+        // Добавляем попап в DOM
+        document.body.appendChild(popup);
+
+        // Удаляем попап через 3 секунды
+        setTimeout(() => {
+            popup.remove();
+        }, 6000);
+    }
+
+    // Основной скрипт
+    const message = getQueryParam('message');
+    if (message) {
+        // Задаем текст и цвет попапа в зависимости от значения параметра
+        let popupText;
+        let popupColor;
+
+        switch (message.toLowerCase()) {
+            case 'success_create_task':
+                popupText = 'Операция выполнена успешно!';
+                popupColor = 'green';
+                break;
+            case 'success_transfer_task':
+                popupText = 'Запрос на перенос срока успешно отправлен  ';
+                popupColor = 'green';
+                break;
+            case 'success_upload_require_file':
+                popupText = 'Отчетные документы успешно загружены';
+                popupColor = 'green';
+                break;
+            default:
+                popupText = 'Неизвестное сообщение.';
+                popupColor = 'gray';
+        }
+
+        // Вызываем функцию отображения попапа
+        showPopup(popupText, popupColor);
+    }
+</script>
+
+<script>
+    document.getElementById('form').addEventListener('submit', function (event) {
+        const checkboxes = document.querySelectorAll('input[name="executor"]');
+        let isChecked = false;
+
+        checkboxes.forEach((checkbox) => {
+            if (checkbox.checked) {
+                isChecked = true;
+            }
+        });
+
+        if (!isChecked) {
+            event.preventDefault();
+            alert('Вы должны выбрать хотя бы одного исполнителя.');
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load static %}
+
+<div id="equ" style="display: none;">
+  {% for item in equi %}
+    <span>{{item.equipment_id}}</span>
+  {% endfor %}
+</div>
+<div id="equi_missed" style="display: none;">
+  {% for item in equi_missed %}
+    <span>{{item.equipment_id}}</span>
+  {% endfor %}
+</div>
+<div class="sidenav">
+  <div class="logo">
+    <img src="{% static 'img/xt1dw.png' %}" width="170" alt="">
+    <br>
+    <div class="menu-link">
+     <a class="button taski" style="margin-top: 10px;" href="../../../../tasks">Tasks</a>
+      <a class="button sensors" href="/">Sensors</a>
+    </div>
+
+  <a class="link" id="eq1" href="../">ДП, ДЗИ и пожарные датчики <br> 1 раз в 10 дней </a>
+  <a class="link" id="eq12" href="/s_ch">Преобразователи частоты <br> 1 раз в 90 дней </a>
+  <a class="link" id="eq2" href="/vo">Оборудование вагоноопрокидывателей <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq15" style="padding-left: 40px;" href="/vo1">ВО1 </a>
+  <a class="link" id="eq16" style="padding-left: 40px;" href="/vo2">ВО2 </a>
+  <a class="link" id="eq3" href="/conveer">Конвейерское оборудование <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq4" href="/sr1">СР1 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq5" href="/sr2">СР2 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq8" href="/sr3">СР3 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq6" href="/sr4">СР4 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq7" href="/sp1">СП1 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq9" href="/sp2">СП2 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq10" href="/smrk1">СМРК1 <br> 1 раз в 6 месяцев</a>
+  <a class="link" id="eq11" href="/smrk2">СМРК2 <br> 1 раз в 6 месяцев</a>
+</div>
+
+<div class="main">
+  <form method="post" action="" onkeypress="if(event.keyCode == 13) return false;">
+    {% csrf_token %}
+    <div class="table">
+      <div class="caption">{{category.name}}
+       
+        <button class="button" onclick="selec" title="Учитываются только те датчики, у которых указано примечание"
+          type="submit">Сформировать отчет</button>
+        <select name="select1" id="sel" required>
+          <option selected value="">Выберите пользователя</option>
+          <option value="Илюхин В.В">Илюхин В.В</option>
+          <option value="Еремин И.С">Еремин И.С</option>
+          <option value="Расстегаев А.С">Расстегаев А.С</option>
+          <option value="Меньшенин К.Р">Меньшенин К.Р</option>
+          <option value="Забродин Е.А">Забродин Е.А</option>
+        </select>
+        <a href="../stat" class="link_stat">Статистика</a>
+
+      </div>
+      <div class="tr">
+        <div class="th">Наименование</div>
+        <div class="th">Дата последней проверки</div>
+        <div class="th">Комментарий</div>
+        <div class="th">Проверил</div>
+        <div class="th">Дата следующей проверки</div>
+        <div class="th">Комментарий к новой проверке</div>
+      </div>
+      {% for item in sensor%}
+      {% if item.before_date <= 2 %}
+      <div style="background: rgba(255,77,77,0.5);" class="tr">
+        {% else %}
+        <div class="tr">
+          {%endif%}
+          <div style="display: none;" class="td"><input name="idd{{forloop.counter}}" value="{{item.id}}"
+              type="text">{{item.id}}</div>
+          <div class="td">{{item.name}}</div>
+          {% if item.date %}
+          <div class="td">{{item.date|date:"d.m.Y"}}</div>
+          {% else %}
+          <div class="td">-</div>
+          {% endif %}
+          <div class="td">{{item.comm}}</div>
+          {% if item.user == None %}
+          <div class="td">-</div>
+          {%else%}
+          <div class="td">{{item.user}}</div>
+          {% endif %}
+          {% if item.date_next %}
+          <div class="td before_date">{{item.date_next|date:"d.m.Y"}}</div>
+          {% else %}
+          <div class="td">-</div>
+          {% endif %}
+          <div class="td" style="height: 60px; padding: 0;">
+            <input name="prim{{forloop.counter}}" " class=" form-control" list="datalistOptions" id="exampleDataList"
+              placeholder="Напишите или выберете примечание">
+            <datalist id="datalistOptions">
+              <option value="Датчик исправен. Работоспособен. ">
+              <option value="Датчик исправен. Опломбирован.">
+              <option value="Датчик не подключен.">
+
+            </datalist>
+          </div>
+
+        </div>
+        {% endfor %}
+      </div>
+  </form>
+</div>
+
+
+<script>
+  parent = document.getElementById('equ');
+  elems = parent.children;
+  el = []
+  for (i of elems) {
+    el.push(i.textContent);
+  }
+  uniqueArr = [...new Set(el)];
+  uniqueArr.forEach((num) => {
+    i = 'eq' + num
+    elem = document.getElementById(i);
+    elem.classList.add("yellow")
+
+  })
+   
+  parent = document.getElementById('equi_missed');
+  elems = parent.children;
+  el = []
+  for (i of elems) {
+    el.push(i.textContent);
+  }
+  uniqueArr = [...new Set(el)];
+  uniqueArr.forEach((num) => {
+    i = 'eq' + num
+    elem = document.getElementById(i);
+    elem.classList.add("red")
+
+  })
+</script>
+{% endblock %}
+
+<style>
+  .foo {
+    background-color: bisque;
+  }
+</style>
