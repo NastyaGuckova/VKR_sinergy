@@ -1,0 +1,358 @@
+{% extends 'base_storage.html' %}
+
+{% block content %}
+{% load static %}
+
+
+<style>
+    .content {
+        width: calc(100% - 40px) !important;
+        background-color: white;
+        min-height: 200px;
+        border-radius: 6px;
+        box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+        padding: 20px
+    }
+
+
+    .material-label {
+        font-size: 13px;
+    }
+
+    .flex-row {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="disclaimer">
+    <p>Для  удобства использования системы необходимо заполнять все поля и <b>использовать настоящие наименование и SAP номер</b></p>
+    <br>
+    <p>При добавление материалов, помните, что добавятся только те материалы, у которых заполнены обязательные поля: <b>Наименование</b>, <b>SAP номер</b>.  <b>Материалы</b>, в которых нет обязатательных полей  будет  проигнорированы.</p>
+    <br>
+    <p>Если вы хотите добавить количество материала, которое уже есть в системе, введите SAP номер материала и количество, остальные поля можно не заполнять. Если Материал с таким номером не будет найден, то материал будет проигнорирован.</p>
+</div>
+
+<form method="post" method="POST" id="form" enctype="multipart/form-data">
+    {% csrf_token %}
+    <h4>Импорт excel:</h4>
+    <a target="_blank" href="{{media_root}}storage/excel.xlsx">Пример excel файла</a>
+    <div class="form-group">
+        <label class="material-label" for="doc_upload">
+
+        </label>
+        <input class="material-input" type="file" id="imageInput" style="border: none; padding-left:  0 ;" accept=".xlsx"  name="excel_file" >
+        <div class="image-preview" id="imagePreview"></div>
+    </div>
+    <div class="flex-row">
+        <div class="form-group">
+            <input type="text" class="material-input name_input" placeholder="" name="name_1">
+            <label for="name" class="material-label">
+                Наименование *</label>
+                <!--<ul class="name_1_suggestions autocomplete-suggestions"></ul>  Список автозаполнения -->
+        </div>
+        <div class="form-group">
+            <input type="text" style="width: 103px;" class="material-input numberSAP sap_input" placeholder=" " name="SAP_1">
+            <label for="SAP_1" class="material-label"> SAP номер *</label>
+            <div class="mess-text errorSAP" style="max-width:129px ;"></div>
+            <!--<ul class="SAP_1_suggestions autocomplete-suggestions"></ul>  Список автозаполнения -->
+            
+        </div>
+        <div class="form-group">
+            <input type="text" style="width: 105px;" class="material-input quantity" placeholder=" " name="quantity_1">
+            <label for="quantity_1" class="material-label"> Количество</label>
+
+        </div>
+        <div class="form-group">
+            <select id="unit" name="unit_1" class="material-input" style="width: 90px;">
+                <option value="" disabled selected></option>
+                <option value="шт">шт</option>
+                <option value="кг">кг</option>
+                <option value="л">л</option>
+                <option value="м">м</option>
+            </select>
+            <label class="material-label">Ед.изм</label>
+        </div>
+        <div class="form-group">
+            <select id="unit" name="category_1" class="material-input" style="width: 110px;">
+                <option value="" disabled selected></option>
+                <option value="Связь">Связь</option>
+                <option value="IT">IT</option>
+                <option value="Видеонаблюдение">Видеонаблюдение</option>
+                <option value="ГГС">ГГС</option>
+		<option value="Монтажное оборудование и инструменты">Монтажное оборудование и инструменты</option>
+            </select>
+            <label for="quantity" class="material-label">Категория</label>
+        </div>
+        <div class="form-group">
+            <input type="text" style="width: 105px;" class="material-input quantity" placeholder=" " name="quantity_1">
+            <label for="quantity_1" class="material-label"> Место х </label>
+
+        </div>
+        <div class="form-group">
+            <textarea type="text" style="width: 300px;padding: 3px;"  class="material-input" placeholder=" " name="comm_1"></textarea>
+            <label for="big_task" class="material-label">Комментарий</label>
+        </div>
+    </div>
+    <div id="inputs-container">
+        <!-- Сюда будут добавляться группы инпутов  tgISBMGS3F880-->
+    </div>
+
+    <button type="button" class="material-button" style="background: #858585; width: 200px; font-size: 10px; margin-bottom: 20px;"
+        id="add-input-button">Добавить раздел</button>
+        <br>
+    <button type="submit" class="material-button">Создать</button>
+</form>
+
+<template id="input-group-template">
+    <div class="flex-row">
+        <div class="form-group">
+            <input type="text" class="material-input name_input" placeholder="" name="name_">
+            <label for="name" class="material-label">
+                Наименование *</label>
+                <!--<ul class="name1_suggestions autocomplete-suggestions"></ul>  -->
+                
+        </div>
+        <div class="form-group">
+            <input type="text" style="width: 103px;" class="material-input numberSAP sap_input" placeholder=" " name="SAP_">
+            <label for="SAP" class="material-label"> SAP номер *</label>
+            <div class="mess-text errorSAP" style="max-width:129px ;"></div>
+            <!--<ul class="sap1_suggestions autocomplete-suggestions"></ul> > -->
+        </div>
+        <div class="form-group">
+            <input type="text" style="width: 105px;" class="material-input quantity " placeholder=" "   name="quantity_">
+            <label for="quantity" class="material-label"> Количество</label>
+
+        </div>
+        <div class="form-group">
+            <select id="unit" name="unit_" class="material-input" style="width: 90px;">
+                <option value="" disabled selected></option>
+                <option value="шт">шт</option>
+                <option value="кг">кг</option>
+                <option value="л">л</option>
+                <option value="м">м</option>
+            </select>
+            <label for="quantity" class="material-label">Ед.изм *</label>
+        </div>
+        <div class="form-group">
+            <select id="unit" name="category_" class="material-input" style="width: 110px;">
+                <option value="" disabled selected></option>
+                <option value="шт">шт</option>
+                <option value="кг">кг</option>
+                <option value="л">л</option>
+                <option value="м">м</option>
+            </select>
+            <label for="quantity" class="material-label">Категория *</label>
+        </div>
+        <div class="form-group">
+            <input type="text" style="width: 105px;" class="material-input quantity" placeholder=" " name="location_">
+            <label for="quantity_1" class="material-label"> Место х </label>
+
+        </div>
+        <div class="form-group">
+            <textarea type="text" style="width: 300px;padding: 3px;"  class="material-input" placeholder=" " name="comm_"></textarea>
+            <label for="big_task" class="material-label">Комментарий</label>
+        </div>
+        
+    </div>
+</template>
+
+<!--
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Получаем все поля для автозаполнения
+        const inputs = document.querySelectorAll('.name_input, .sap_input');
+
+        inputs.forEach(input => {
+            const name = input.getAttribute('name');  // Получаем имя поля, например "name_1" или "SAP_1"
+            const suggestionsList = document.querySelector(`.${name}_suggestions`);  // Ищем список предложений для этого поля
+            
+            // Настроим автозаполнение для каждого поля
+            input.addEventListener('input', function() {
+                let query = input.value;
+                if (query.length >= 3) {  // Минимум 3 символа для начала запроса
+                    let url = '';
+                    if (name.startsWith('name_')) {
+                        url = '../storage/autocomplete_name/';  // Если поле "name", ищем по имени
+                    } else if (name.startsWith('SAP_')) {
+                        url = '../storage/autocomplete_sap/';  // Если поле "SAP", ищем по SAP номеру
+                    }
+
+                    // Отправляем запрос на сервер
+                    fetch(`${url}?query=${query}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            const suggestions = data.suggestions;
+                            suggestionsList.innerHTML = '';  // Очищаем список перед добавлением новых предложений
+                            suggestions.forEach(suggestion => {
+                                const li = document.createElement('li');
+                                li.textContent = suggestion;
+                                li.onclick = () => {
+                                    input.value = suggestion;  // Заполняем поле выбранным значением
+                                    suggestionsList.innerHTML = '';  // Очищаем список предложений
+                                };
+                                suggestionsList.appendChild(li);  // Добавляем элемент в список
+                            });
+                        });
+                } else {
+                    suggestionsList.innerHTML = '';  // Если введено меньше 3 символов, очищаем список
+                }
+            });
+        });
+    });
+</script>
+-->
+
+<script>
+   document.addEventListener("input", function (event) {
+    if (!event.target.classList.contains("quantity")) return; // Проверяем, что событие произошло в нужном input
+
+    let input = event.target;
+    input.value = input.value.replace(/\D/g, ""); // Удаляем всё, кроме цифр
+});
+
+
+</script>
+
+
+<script>
+    document.addEventListener("input", function (event) {
+    if (!event.target.classList.contains("numberSAP")) return; // Проверяем, что событие произошло в нужном input
+    
+    let input = event.target;
+    let sanitizedValue = input.value.replace(/\D/g, ""); // Удаляем всё, кроме цифр
+    let errorText = input.closest(".form-group").querySelector(".errorSAP");
+
+    // Блокировка ввода, если первая цифра не 5 или 2
+    if (sanitizedValue.length > 0 && !/^[52]/.test(sanitizedValue[0])) {
+        errorText.textContent = "Номер должен начинаться только с 5 или 2.";
+        errorText.style.display = "block";
+        input.style.borderColor = "red";
+
+        // Оставляем только первую допустимую цифру, остальное удаляем
+        input.value = sanitizedValue[0] ? sanitizedValue[0] : "";
+        return; // Останавливаем дальнейшую проверку
+    }
+
+    if (sanitizedValue.length > 10) {
+        sanitizedValue = sanitizedValue.slice(0, 10); // Ограничиваем ввод 10 символами
+    }
+
+    input.value = sanitizedValue;
+    let remaining = 10 - sanitizedValue.length;
+
+    // Генерируем недопустимые номера 0000000000 - 0000000009
+    let invalidNumbers = [
+        "0000000000", "1111111111", "2222222222",
+        "3333333333", "4444444444", "5555555555",
+        "6666666666", "7777777777", "8888888888",
+        "9999999999", "1234567890", "0987654321"
+    ];
+
+    for (let i = 0; i < 10; i++) {
+        invalidNumbers.push("000000000" + i);
+    }
+
+    // Проверка на 5 одинаковых цифр подряд
+    const repeatedPattern = /(.)\1{4}/;
+
+    if (sanitizedValue.length === 0) {
+        errorText.style.display = "none"; // Скрываем ошибку, если поле пустое
+        input.style.borderColor = "#ccc";
+    } else if (invalidNumbers.includes(sanitizedValue)) {
+        errorText.textContent = "Недопустимый номер. Введите другой.";
+        errorText.style.display = "block";
+        input.style.borderColor = "red";
+    } else if (repeatedPattern.test(sanitizedValue)) {
+        errorText.textContent = "Номер не должен содержать 5 одинаковых цифр подряд.";
+        errorText.style.display = "block";
+        input.style.borderColor = "red";
+    } else if (remaining > 0) {
+        errorText.textContent = "Осталось ввести: " + remaining;
+        errorText.style.display = "block";
+        input.style.borderColor = "#ccc";
+    } else {
+        errorText.style.display = "none";
+        input.style.borderColor = "green";
+    }
+});
+
+
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let counter = 2; // Счетчик для уникальных имен
+
+        document.getElementById('add-input-button').addEventListener('click', function () {
+            const container = document.getElementById('inputs-container');
+            const template = document.getElementById('input-group-template');
+
+            if (!container || !template) {
+                console.error('Контейнер или шаблон не найдены!');
+                return;
+            }
+
+            // Клонируем шаблон
+            const clone = document.importNode(template.content, true);
+
+            // Обновляем id, name, for и текст label
+            const inputs = clone.querySelectorAll('input, textarea');
+const labels = clone.querySelectorAll('label');
+const suggestionLists = clone.querySelectorAll('.autocomplete-suggestions'); // Ищем все <ul>
+
+// Присваиваем уникальные имена input'ам и их label
+inputs.forEach((input, index) => {
+    const originalName = input.getAttribute('name'); // Получаем исходное имя (например, "name_")
+    const originalId = input.getAttribute('id'); // Получаем исходный id (например, "name")
+
+    if (originalName) {
+        input.setAttribute('name', `${originalName}${counter}`);
+    }
+    if (originalId) {
+        input.setAttribute('id', `${originalId}${counter}`);
+    }
+
+    // Обновляем атрибут for у соответствующего label
+    if (labels[index]) {
+        labels[index].setAttribute('for', `${originalId}${counter}`);
+    }
+});
+
+// Присваиваем уникальные имена <ul> спискам автозаполнения
+suggestionLists.forEach((ul) => {
+    if (ul.classList.contains('name1_suggestions')) {
+        ul.classList.remove('name1_suggestions'); // Убираем старый класс
+        ul.classList.add(`name${counter}_suggestions`); // Добавляем новый класс
+    }
+    if (ul.classList.contains('sap1_suggestions')) {
+        ul.classList.remove('sap1_suggestions'); // Убираем старый класс
+        ul.classList.add(`sap${counter}_suggestions`); // Добавляем новый класс
+    }
+});
+
+
+
+            // Добавляем клонированную группу в контейнер
+            container.appendChild(clone);
+
+            // Увеличиваем счетчик для следующей группы
+            counter++;
+        });
+    });
+</script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+{% endblock %}

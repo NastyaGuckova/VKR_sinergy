@@ -1,0 +1,136 @@
+{% extends 'base_statistic.html' %}
+
+{% block content %}
+{% load static %}
+
+
+
+
+
+
+<form id="search-form" class="searh">
+
+    <label class="custom-button-checkbox">
+        <input type="checkbox" class="custom-button-checkbox-input" checked />
+        <span class="custom-button-checkbox-inner">
+            <span class="custom-button-label">Задачи</span>
+            <span class="custom-button-icon" style="background-image: url({% static 'img/task.png' %});
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;"></span>
+        </span>
+    </label>
+    <label class="custom-button-checkbox">
+        <input type="checkbox" class="custom-button-checkbox-input" checked />
+        <span class="custom-button-checkbox-inner">
+            <span class="custom-button-label">Сенсоры</span>
+            <span class="custom-button-icon" style="background-image: url({% static 'img/sensor.png' %});
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;"></span>
+        </span>
+    </label>
+    <label class="custom-button-checkbox">
+        <input type="checkbox" class="custom-button-checkbox-input" checked />
+        <span class="custom-button-checkbox-inner">
+            <span class="custom-button-label">Склад</span>
+            <span class="custom-button-icon" style="background-image: url({% static 'img/storage.png' %});
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;"></span>
+        </span>
+    </label>
+
+
+</form>
+
+<div id="results" class="table" style="margin-top: 5px;">
+    <div class="tr">
+        <div class="th"></span></div>
+        <div class="th">Пользователь</div>
+        <div class="th">Дата</div>
+        <div class="th">Операция</div>
+        <div class="th">Описание оперции</div>
+    </div>
+    {% for item in statistic %}
+    <div class="tr">
+        {% if item.application == 'stor' %}
+        <div class="td">
+            <span class="custom-button-icon" style="background-image: url({% static 'img/storage.png' %});
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;">
+        </div>
+        {% elif item.application == 'tasks' %}
+            <div class="td">
+                <span class="custom-button-icon" style="background-image: url({% static 'img/tasks.png' %});
+                background-size: contain;
+                background-position: center;
+                background-repeat: no-repeat;">
+            </div>
+        
+        {% elif item.application == 'sens' %}
+        <div class="td">
+            <span class="custom-button-icon" style="background-image: url({% static 'img/sensor.png' %});
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;">
+        </div>
+        
+        {% else  %}
+        <div class="td"></div>
+        {% endif %}
+        <div class="td">{{ item.user.first_name }}</div>
+        <div class="td">{{item.datetiim|date:"d.m.Y H:m"}}</div>
+        <div class="td">{{ item.operation  }}</div>
+        <div class="td">{{item.description}}</div>
+    </div>
+    {% endfor  %}
+    <style>
+ 
+    </style>
+</div>
+
+
+
+
+
+
+
+
+
+<script>
+    function openModal(button) {
+        document.getElementById("materialId").value = button.getAttribute("data-id");
+        document.getElementById("materialName").textContent = button.getAttribute("data-name");
+        document.getElementById("writeOffModal").style.display = "flex";
+    }
+
+    function closeModal() {
+        document.getElementById("writeOffModal").style.display = "none";
+    }
+
+    document.querySelectorAll(".write-off-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            openModal(this);
+        });
+    });
+    function closeModalOnClickOutside(event) {
+        if (event.target === document.getElementById("writeOffModal")) {
+            closeModal();
+        }
+    }
+</script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+{% endblock %}

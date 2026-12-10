@@ -1,0 +1,215 @@
+{% extends 'base_storage.html' %}
+
+{% block content %}
+{% load static %}
+
+
+
+
+
+
+<form id="search-form" class="searh">
+    <button type="submit" class="button searh_button">Поиск</button>
+
+
+
+    <div class="form-group">
+        <input type="text" class="material-input searh_input" id="status" name="name" value="" placeholder=" ">
+        <label for="status" class="material-label">Наименование</label>
+    </div>
+    {% if yourname.userprofile.department.name == 'АСУ' %}
+    <div class="form-group">
+        <input type="text" class="material-input searh_input" id="status" name="manufa" value="" placeholder=" ">
+        <label for="status" class="material-label">Производитель</label>
+    </div>
+    {% endif %}
+    <div class="form-group">
+        <input type="number" class="material-input searh_input" id="idd" name="sap" value="" placeholder=" ">
+        <label for="idd" class="material-label">SAP номер</label>
+    </div>
+    <div class="form-group">
+        <input type="text" class="material-input searh_input" type="text" id="description" name="category" value=""
+            placeholder=" ">
+        <label for="description" class="material-label">Категория</label>
+    </div>
+    {% if yourname.userprofile.department.name == 'АСУ' %}
+    <div class="form-group">
+        <input type="text" class="material-input searh_input" type="text" id="description" name="ser_nomer" value=""
+            placeholder=" ">
+        <label for="description" class="material-label">Серийный №</label>
+    </div>
+    {% endif %}
+</form>
+
+<div id="results" class="table" style="margin-top: 5px;">
+
+
+
+
+
+
+
+
+
+    <!-- Таблица материалов -->
+    <div id="results" class="table" style="margin-top: 5px;">
+        <div class="tr">
+
+            <div class="th"></div>
+            <div class="th">Наименование</div>
+            {% if yourname.userprofile.department.name == 'АСУ' %}
+            <div class="th">Производитель</div>
+            {% endif %}
+            <div class="th">SAP</div>
+            {% if yourname.userprofile.department.name == 'АСУ' %}
+            <div class="th">Сер. №</div>
+            {% endif %}
+            <div class="th">Кол-во </div>
+            <div class="th">Ед.из</div>
+            {% if yourname.userprofile.department.name == 'IT' %}
+            <div class="th">Категория</div>
+            {% endif %}
+            <div class="th">Добавил</div>
+            <div class="th">Приход</div>
+            <div class="th">Расход</div>
+            <div class="th">Комментарий</div>
+        </div>
+        {% for storage in context.storage %}
+        <div class="tr">
+            {% if storage.quantity != 0 %}
+            <div class="td" style="width: 40px;"><button class="button write-off-btn" data-id="{{storage.id}}"
+                    data-name="{{storage.name}}">Списать</button></div>
+            {% else %}
+            <div class="td"></div>
+            {% endif %}
+
+            <div class="td"><a href="{% url 'single_storage' id=storage.id %}">{{storage.name}}</a></div>
+            {% if yourname.userprofile.department.name == 'АСУ' %}
+            <div class="td">{{storage.manufacturer|default:""}}</div>
+            {% endif %}
+            <div class="td">{{storage.sap|default:"-"}}</div>
+            {% if yourname.userprofile.department.name == 'АСУ' %}
+            <div class="td">{{storage.serial|default:""}}</div>
+            <div class="td" style="width: 90px ;">{{storage.quantity}} ( мин. {{ storage.min_stock|default:"" }})</div>
+            {% else %}
+            <div class="td">{{storage.quantity}} </div>
+            {% endif %}
+            <div class="td">{{storage.unit}}</div>
+            <div class="td">{{storage.category}}</div>
+            <div class="td">{{storage.added_by.first_name}}</div>
+            <div class="td">{{storage.incoming|default:""}}</div>
+            <div class="td"> {% if storage.outgoing %} {{storage.outgoing}}{% endif %}</div>
+            <div class="td">{% if storage.comment %} {{storage.comment}}{% endif %}</div>
+        </div>
+        {% endfor%}
+        </table>
+
+        {% if messages %}
+        <div id="messagesModal" class="modal-overlay" style="display: flex;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Отчет</h5>
+                    <button type="button" class="close-btn" onclick="closeMessagesModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    {% for message in messages %}
+                    {% if message.tags == 'success' %}
+                    <p style="background-color: rgba(0, 128,0, 0.2); padding: 5px; margin-top: 10px;">{{ message }}</p>
+                    {% endif %}
+                    {% endfor %}
+                    {% for message in messages %}
+                    {% if message.tags == 'error' %}
+                    <p style="background-color: rgba(128, 0,0, 0.2); padding: 5px; margin-top: 10px;">{{ message }}</p>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <script>
+            // Автоматически закрыть попап с сообщениями через 5 секунд
+            setTimeout(function () {
+                const modal = document.getElementById("messagesModal");
+                if (modal) {
+                    modal.style.display = "none";
+                }
+            }, 5000); // 5000 мс = 5 секунд
+        </script>
+        {% endif %}
+        <!-- Попап -->
+        <div id="writeOffModal" class="modal-overlay" onclick="closeWriteOffModalOnClickOutside(event)">
+            <form action="" method="post">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Списание материала</h5>
+                        <button type="button" class="close-btn" onclick="closeWriteOffModal()">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        {% csrf_token %}
+                        <input type="hidden" id="materialId" name="materialId">
+                        <p class="material-info">Вы собираетесь списать материал: <strong id="materialName"></strong>
+                        </p>
+                        <br>
+                        <div class="form-group">
+                            <input style="width: 90%;" type="number" class="material-input" placeholder=" "
+                                name="quantity">
+                            <label for="quantity" class="material-label">Количество</label>
+                        </div>
+                        <div class="form-group">
+                            <textarea style="width: 90%;" class="material-input" placeholder=" " name="comm"></textarea>
+                            <label for="comm" class="material-label">Комментарий</label>
+                            <div style="font-size: 10px;" class="mess-text">Если необходимо</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="material-button" style="background: #858585; width: 100px;"
+                            onclick="closeWriteOffModal()">Отмена</button>
+                        <button style="width:150px;" type="submit" class="material-button">Списать</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <script>
+            // Управление попапом сообщений
+            function closeMessagesModal() {
+                const modal = document.getElementById("messagesModal");
+                if (modal) modal.style.display = "none";
+            }
+
+            // Управление попапом списания
+            function openWriteOffModal(button) {
+                document.getElementById("materialId").value = button.getAttribute("data-id");
+                document.getElementById("materialName").textContent = button.getAttribute("data-name");
+                document.getElementById("writeOffModal").style.display = "flex";
+            }
+
+            function closeWriteOffModal() {
+                document.getElementById("writeOffModal").style.display = "none";
+            }
+
+            function closeWriteOffModalOnClickOutside(event) {
+                if (event.target === document.getElementById("writeOffModal")) {
+                    closeWriteOffModal();
+                }
+            }
+
+            // Назначение обработчиков
+            document.querySelectorAll(".write-off-btn").forEach(button => {
+                button.addEventListener("click", function () {
+                    openWriteOffModal(this);
+                });
+            });
+        </script>
+        </body>
+
+        </html>
+
+
+
+
+
+
+
+
+
+        {% endblock %}

@@ -1,0 +1,269 @@
+{% extends 'base_storage.html' %}
+
+{% block content %}
+{% load static %}
+
+<style>
+    .td {
+        text-align: left;
+    }
+
+    .tab1 {
+        padding: 10px 20px;
+        cursor: pointer;
+        position: relative;
+        font-size: 16px;
+        color: white;
+        transition: color 0.3s ease;
+        background: #04ac8c;
+    }
+</style>
+
+<link rel="stylesheet" href="{% static 'css/funcy.css' %}">
+
+<div class="flex_caption">
+
+    <div
+        style="width: 100vw; background: white; border-radius: 8px;  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5); margin-top: 5px;">
+
+        <div class="table table_task" style="box-shadow: none;">
+            <button class="button1 " onclick="history.go(-1)"
+                style="background: #858585; padding: 5px !important; position: relative; left: 10px; top: 5px;">Назад</button>
+            <div class="tr">
+                <div style="padding: 3px;" class="td"></div>
+            </div>
+            <div class="tr">
+                <div class="td" style="width: 150px;">Наименование:</div>
+                <div class="td">{{storage.name}}</div>
+
+            </div>
+            {% if yourname.userprofile.department.name == 'АСУ' %}
+            <div class="tr">
+                <div class="td">Производитель:</div>
+                <div class="td">{{storage.manufacturer}}</div>
+            </div>
+            {% endif %}
+            <div class="tr">
+                <div class="td">Количество:</div>
+                {% if yourname.userprofile.department.name == 'АСУ' %}
+                <div class="td">{{storage.quantity}} ( {{ storage.min_stock|default:""}} )</div>
+                {% else %}
+                <div class="td">{{storage.quantity}} </div>
+                {% endif %}
+            </div>
+
+            <div class="tr">
+                <div class="td">SAP номер:</div>
+                <div class="td">{{storage.sap|default:"-"}}</div>
+            </div>
+            {% if yourname.userprofile.department.name == 'АСУ' %}
+            <div class="tr">
+
+                <div class="td">Серийный номер:</div>
+                <div class="td">{{storage.serial}}</div>
+            </div>
+            <div class="tr">
+                <div class="td">Место хранения:</div>
+                <div class="td">{{storage.location}}</div>
+            </div>
+            {% endif %}
+            {% if yourname.userprofile.department.name == 'IT' %}
+            <div class="tr">
+                <div class="td">Категория:</div>
+                <div class="td">{{storage.category}}</div>
+            </div>
+            {% endif %}
+            <div class="tr">
+                <div class="td">Комментарий</div>
+                <div class="td">{{storage.comment}}</div>
+            </div>
+
+
+        </div>
+
+
+
+
+        <br>
+        <div class="control_panel">
+
+
+
+
+            <button class="button write-off-btn" data-id="{{storage.id}}" data-name="{{storage.name}}">Списать</button>
+
+            {% if user or rights <= 1 or user.username == "StepovoiPE" %} 
+            <a class="button " href="{% url 'edit_single_storage' id=storage.id %}">Редактировать </a>
+
+                <button class="button" id="open-popup" data-popup="popup2"
+                    style="background: rgb(233, 35, 35) !important; ">уДАЛИТЬ</button>
+                {% endif %}
+        </div>
+
+
+
+    </div>
+
+</div>
+<div class="flex_caption">
+    <div class="comments_history" style=" width: 100vw; ">
+        <div class="tabs">
+            <div style="border-top-left-radius: 8px;" class="tab1 active">История</div>
+
+        </div>
+        <div class="tab-contents">
+
+            <div class="tab-content active" id="">
+                <div class="comments">
+                    {% for hist in history %}
+                    <div class="comment">
+                        <div class="comment-header">
+                            <div class="info">
+
+                                <div class="timestamp" style="font-size: 15px; color: #333;">
+                                    {{hist.changed_at }} пользователем {{hist.changed_by.first_name }}</div>
+                            </div>
+                        </div>
+                        <div class="comment-body">
+                            {{hist.change_details}}
+                        </div>
+                        <div class="comment-footer">
+
+                        </div>
+
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </div>
+
+
+
+
+    </div>
+
+</div>
+
+<div id="writeOffModal" class="modal-overlay" onclick="closeModalOnClickOutside(event)">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Списание материала</h5>
+            <button type="button" class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+            <form action="" method="post">
+                {% csrf_token %}
+                <input type="hidden" id="materialId" name="materialId">
+                <p class="material-info">Вы собираетесь списать материал: <strong id="materialName"></strong></p>
+                <br>
+
+                <div class="form-group">
+                    <input style="width: 90%;" type="number" class="material-input" placeholder=" " name="quantity">
+                    <label for="reminder_deadline" class="material-label">Количество</label>
+
+                </div>
+
+                <div class="form-group">
+                    <textarea style="width: 90%;" type="text" class="material-input" placeholder=" "
+                        name="comm"></textarea>
+                    <label for="comm" class="material-label">Комментарий</label>
+                    <div style="font-size: 10px;" class="mess-text">Если необходимо</div>
+                </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="material-button" style="background: #858585; width: 100px; "
+                onclick="closeModal()" id="add-input-button">Отмена</button>
+
+            <button style="width:150px;" type="submit" class="material-button">Списать</button>
+        </div>
+    </div>
+    </form>
+</div>
+<style>
+    .image-preview {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    .image-preview img {
+        max-width: 100px;
+        margin: 5px;
+    }
+</style>
+
+
+
+</div>
+
+<div class="popup" id="popup2" style="height: 200px;">
+    <img class="close__modal" src="/static/img/close.png">
+    
+        <h3>Подтвердите удаление материала </h3>
+
+        
+
+        <a class="button " style="position: relative; bottom: -65%; background: rgb(233, 35, 35) !important; width: 450px; left: -35px;" class="material-button" href="{% url 'del_material' id=storage.id %}">Удалить</a>
+        
+    </form>
+</div>
+
+
+<script>
+    $(function () {
+
+        /* Модальное окно */
+        var popupsToggle = document.querySelectorAll('#open-popup'),
+            popupClose = document.querySelectorAll('.close__modal');
+
+        popupsToggle.forEach(function (item) {
+            item.addEventListener('click', function () {
+                var popupName = item.getAttribute('data-popup');
+                document.getElementById(popupName).style.display = "block";
+            });
+        });
+
+        popupClose.forEach(function (item) {
+            item.addEventListener('click', function () {
+                var popup = item.closest('.popup');
+                popup.style.display = "none";
+            });
+        });
+
+
+
+
+
+    });
+</script>
+
+<script>
+    function openModal(button) {
+        document.getElementById("materialId").value = button.getAttribute("data-id");
+        document.getElementById("materialName").textContent = button.getAttribute("data-name");
+        document.getElementById("writeOffModal").style.display = "flex";
+    }
+
+    function closeModal() {
+        document.getElementById("writeOffModal").style.display = "none";
+    }
+
+    document.querySelectorAll(".write-off-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            openModal(this);
+        });
+    });
+    function closeModalOnClickOutside(event) {
+        if (event.target === document.getElementById("writeOffModal")) {
+            closeModal();
+        }
+    }
+</script>
+
+
+
+{% endblock %}
