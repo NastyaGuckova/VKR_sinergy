@@ -1,0 +1,124 @@
+
+<div id="results" class="table" style="margin-top: 5px;">
+
+
+
+
+
+
+
+
+
+    <!-- Таблица материалов -->
+    <div id="results" class="table" style="margin-top: 5px;">
+        <div class="tr">
+
+
+            <div class="th">Переменная</div>
+
+            <div class="th">Назначение</div>
+
+            <div class="th">Начальное <br> значение </div>
+            <div class="th">Установленное <br> значение</div>
+            <div class="th">Проект</div>
+            <div class="th">Дата изменения</div>
+            <div class="th">Кем изменено</div>
+            <div class="th">Причина</div>
+
+        </div>
+        {% for variable in context.variables %}
+        <div class="tr variable-row" data-variable-id="{{ variable.id }}">
+
+
+            <div class="td"><a href="">{{variable.name}}</a></div>
+            <div class="td">{{variable.assignment|default:"-"}}</div>
+            <div class="td">{{variable.initial_value}} {{variable.unit}}</div>
+            <div class="td">{{variable.set_value}} {{variable.unit}}</div>
+            <div class="td">{{variable.location_project}} </div>
+            <div class="td">
+                
+                {% if variable.last_change and variable.last_change.changed_at %}
+                <span class="date">{{ variable.last_change.changed_at|date:"d.m.Y " }}</span>
+                <span class="ime" style="padding-left: 10px;">  {{ variable.last_change.changed_at|date:"H:i" }}</span>
+                
+                {% else %}
+                —
+                {% endif %}
+
+            </div>
+            <div class="td">
+                {% if variable.last_change and variable.last_change.changed_by %}
+                {{ variable.last_change.changed_by.first_name }}
+                {% else %}
+                —
+                {% endif %}
+            </div>
+            <div class="td">
+                {% if variable.last_change and variable.last_change.reason_text %}
+                {{ variable.last_change.reason_text|truncatewords:10 }}
+                {% else %}
+                —
+                {% endif %}
+                
+            </div>
+
+
+
+        </div>
+        {% endfor%}
+        </table>
+
+    {% if messages %}
+    <!-- Попап сообщений  -->
+    <div id="writeOffModal1" class="modal-overlay" style="display: flex; width: 40%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Отчет</h5>
+                <button type="button" class="close-btn" onclick="closeModal()">✕</button>
+            </div>
+
+            <div class="modal-body">
+                {% for message in messages %}
+                    {% if message.tags == 'success' %}
+                    <p style="background-color: rgba(0, 128,0, 0.2); padding: 5px; margin-top: 10px;"> {{ message }}</p>
+                    {% endif %}
+                {% endfor %}
+                
+                {% for message in messages %}
+                    {% if message.tags == 'error' %}
+                        <p style="background-color: rgba(128, 0,0, 0.2); padding: 5px; margin-top: 10px;"> {{ message }}</p>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+         
+        </div>
+    </div>
+    {% endif %}
+    
+
+    <script>
+        
+    
+        // Универсальная функция закрытия попапа по ID
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = "none";
+        }
+    
+        // Универсальное закрытие попапа при клике вне области
+        function closeModalOnClickOutside(event, modalId) {
+            const modal = document.getElementById(modalId);
+            if (event.target === modal) {
+                closeModal(modalId);
+            }
+        }
+    
+        // Открытие дополнительного попапа (пример)
+        function openAnotherModal() {
+            document.getElementById("anotherModal").style.display = "flex";
+        }
+    
+       
+    
+        
+    </script>

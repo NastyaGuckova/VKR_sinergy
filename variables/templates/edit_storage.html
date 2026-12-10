@@ -1,0 +1,254 @@
+{% extends 'base_storage.html' %}
+ 
+{% block content %}
+{% load static %}
+
+<style>
+    .td {
+        text-align: left;
+    }
+
+    .tab1 {
+        padding: 10px 20px;
+        cursor: pointer;
+        position: relative;
+        font-size: 16px;
+        color: white;
+        transition: color 0.3s ease;
+        background: #04ac8c;
+    }
+</style>
+
+<link rel="stylesheet" href="{% static 'css/funcy.css' %}">
+<form action="" method="post">
+    {% csrf_token %}
+    <div class="flex_caption">
+        <div style="width: 100vw; background: white; border-radius: 8px; box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5); margin-top: 5px;">
+            <div class="table table_task" style="box-shadow: none;">
+                <button class="button1 " onclick="history.go(-2)" style="background: #858585; padding: 5px !important; position: relative; left: 10px; top: 5px;" >Назад</button>
+                <div class="tr">
+                    <div class="td" style="width: 150px;">Наименование:</div>
+                    <div class="td">
+                        <input id="name" value="{{storage.name}}" class="material-input" name="name" required placeholder=" ">
+                    </div>
+                </div>
+
+                {% if yourname.userprofile.department.name == 'АСУ' %}
+                <div class="tr">
+                    <div class="td">Производитель:</div>
+                    <div class="td">
+                        <input id="manufacturer" value="{{storage.manufacturer}}" class="material-input" name="manufacturer" required placeholder=" ">
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="tr">
+                    <div class="td">Количество:</div>
+                    <div class="td">
+			{% if yourname.userprofile.department.name == 'АСУ' %}
+                        	<input id="quantity" value="{{storage.quantity}}" class="material-input" name="quantity" required placeholder=" ">
+                         	({{ storage.min_stock|default:""}}) 
+			{% else %}
+				<input id="quantity" value="{{storage.quantity}}" class="material-input" name="quantity" required placeholder=" ">
+                         	{{ storage.min_stock|default:""}} 
+			{% endif %}
+                    </div>
+                </div>
+
+                <div class="tr">
+                    <div class="td">SAP номер:</div>
+                    <div class="td">
+                        <input id="sap" value='{{storage.sap|default:""}}' class="material-input" name="sap" placeholder=" ">
+                    </div>
+                </div>
+
+                {% if yourname.userprofile.department.name == 'АСУ' %}
+                <div class="tr">
+                    <div class="td">Серийный номер:</div>
+                    <div class="td">
+                        <input id="serial" value="{{storage.serial}}" class="material-input" name="serial" required placeholder=" ">
+                    </div>
+                </div>
+
+                <div class="tr">
+                    <div class="td">Место хранения:</div>
+                    <div class="td">
+                        <input id="location" value="{{storage.location}}" class="material-input" name="location" required placeholder=" ">
+                    </div>
+                </div>
+                {% endif %}
+		<div class="tr">
+                    <div class="td">Комментарий</div>
+                    <div class="td">
+                        <textarea type="text" class="material-input" placeholder=" " style=" height: 50px;"  name="comment"></textarea>
+                    </div>
+                </div>
+            </div>
+		
+            <br>
+            <div class="control_panel">
+                <button class="button" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+        <div class="flex_caption">
+            <div class="comments_history" style=" width: 100vw; ">
+                <div class="tabs">
+                    <div style="border-top-left-radius: 8px;" class="tab1 active" >История</div>
+                    
+                </div>
+                <div class="tab-contents">
+                   
+                    <div class="tab-content active" id="">
+                        <div class="comments">
+                            {% for hist in history %}
+                            <div class="comment">
+                                <div class="comment-header">
+                                    <div class="info">
+
+                                        <div class="timestamp" style="font-size: 15px; color: #333;">
+                                            {{hist.changed_at }} пользователем {{hist.changed_by.first_name }}</div>
+                                    </div>
+                                </div>
+                                <div class="comment-body">
+                                    {{hist.change_details}}
+                                </div>
+                                <div class="comment-footer">
+
+                                </div>
+
+                            </div>
+                            {% endfor %}
+
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+
+            </div>
+            
+        </div>
+
+
+        <style>
+            .image-preview {
+                display: flex;
+                flex-wrap: wrap;
+                margin-top: 10px;
+            }
+
+            .image-preview img {
+                max-width: 100px;
+                margin: 5px;
+            }
+        </style>
+
+
+
+    </div>
+
+    
+
+
+    <div class="popup" id="popup1">
+        <img class="close__modal" src="{% static 'img/close.png' %}"></img>
+        <form method="post">
+            {% csrf_token %}
+            <h3>Укажите причину переноса</h3>
+            <div class="form-group " style=" width: 100%; margin: 0 auto; margin-top: 30px;">
+                <textarea type="text" class="material-input" placeholder=" " style="width: 90%; height: 200px;" required
+                    name="transfer_task"></textarea>
+                <label for="transfer_task" class="material-label">Причина переноса*</label><br>
+            </div>
+            <button type="submit" style="width: 97%; margin-top: 30px;" class="material-button">Отправить</button>
+        </form>
+    </div>
+
+
+
+    <div class="popup" id="popup2">
+        <img class="close__modal" src="{% static 'img/close.png' %}"></img>
+        <form action="" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <h3>Загрузите требуемые файлы </h3>
+            {% for item in require_file %}
+            <div class="form-group" style="margin-top: 15px;">
+                <h4>{{item}}</h4>
+                <input class="material-input" type="file" id="imageInput"
+                    style="border: none; margin-left:-15px; margin-top: -10px;" name="{{item}}">
+
+            </div>
+            {% endfor %}
+            <button type="submit" style="width: 97%; margin-top: 30px;" class="material-button">Отправить</button>
+        </form>
+    </div>
+
+    
+  
+
+
+    {% endblock %}
+
+
+    from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib.auth.decorators import login_required
+from .models import Material, History
+from django.utils import timezone
+
+@login_required
+def edit_material(request, pk):
+    material = get_object_or_404(Material, pk=pk)
+    
+    # Сохраняем старые значения для сравнения
+    original_data = {
+        'name': material.name,
+        'manufacturer': material.manufacturer,
+        'quantity': material.quantity,
+        'sap': material.sap,
+        'serial': material.serial,
+        'location': material.location,
+    }
+
+    if request.method == "POST":
+        # Получаем новые данные из формы
+        new_data = {
+            'name': request.POST.get('name'),
+            'manufacturer': request.POST.get('manufacturer'),
+            'quantity': request.POST.get('quantity'),
+            'sap': request.POST.get('sap'),
+            'serial': request.POST.get('serial'),
+            'location': request.POST.get('location'),
+        }
+
+        # Сравниваем старые и новые значения
+        changes = []
+        for field in original_data:
+            old_val = str(original_data[field])
+            new_val = str(new_data[field])
+            if old_val != new_val:
+                changes.append(f"{field}: «{old_val}» → «{new_val}»")
+
+        # Обновляем объект Material
+        material.name = new_data['name']
+        material.manufacturer = new_data['manufacturer']
+        material.quantity = new_data['quantity']
+        material.sap = new_data['sap']
+        material.serial = new_data['serial']
+        material.location = new_data['location']
+        material.save()
+
+        # Если были изменения — создаём запись в истории
+        if changes:
+            History.objects.create(
+                storage=material,
+                changed_by=request.user,
+                change_details="Изменены поля:\n" + "\n".join(changes),
+            )
+
+        return redirect('some_view_name')  # заменить на нужный URL
+
+    return render(request, 'your_template.html', {'storage': material})

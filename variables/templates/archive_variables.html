@@ -1,0 +1,698 @@
+{% extends 'base_variables.html' %}
+
+{% block content %}
+{% load static %}
+
+
+
+
+
+
+<form id="search-form" class="searh">
+    <button type="submit" class="button searh_button">Поиск</button>
+
+
+
+    <div class="form-group">
+        <input type="text" class="material-input searh_input" id="status" name="value" value="" placeholder=" ">
+        <label for="status" class="material-label">Переменная</label>
+    </div>
+
+    <div class="form-group">
+        <input type="text" class="material-input searh_input" id="idd" name="project" value="" placeholder=" ">
+        <label for="idd" class="material-label">Расположение</label>
+    </div>
+    <div class="form-group">
+        <input type="text" class="material-input searh_input" type="text" id="description" name="appointment" value=""
+            placeholder=" " style="width: 180px;">
+        <label for="description" class="material-label">Назначение переменной</label>
+    </div>
+</form>
+<style>
+    .menu-link a {
+        width: 162px;
+    }
+
+    .material-input {
+        width: 60%;
+    }
+
+    .material-button {
+        width: 300px;
+        margin-left: 16px;
+    }
+</style>
+
+
+
+<div id="results" class="table" style="margin-top: 5px;">
+
+
+
+
+
+
+
+
+
+    <!-- Таблица материалов -->
+    <div id="results" class="table" style="margin-top: 5px;">
+        <div class="tr">
+
+
+            <div class="th">Переменная</div>
+
+            <div class="th">Назначение</div>
+
+            <div class="th">Начальное <br> значение </div>
+            <div class="th">Установленное <br> значение</div>
+            <div class="th">Расположение</div>
+            <div class="th">Дата изменения</div>
+            <div class="th">Кем изменено</div>
+            <div class="th">Причина</div>
+
+        </div>
+        {% for variable in context.variables %}
+        <div class="tr variable-row" data-variable-id="{{ variable.id }}">
+
+
+            <div class="td"><a href="">{{variable.name}}</a></div>
+            <div class="td">{{variable.assignment|default:"-"}}</div>
+            <div class="td">{{variable.initial_value}} {{variable.unit}}</div>
+            <div class="td">{{variable.set_value}} {{variable.unit}}</div>
+            <div class="td">{{variable.location_project}} </div>
+            <div class="td">
+                {% if variable.last_change and variable.last_change.changed_at %}
+                {{ variable.last_change.changed_at|date:"d.m.Y H:i"}}
+                {% else %}
+                —
+                {% endif %}
+
+            </div>
+            <div class="td">
+                {% if variable.last_change and variable.last_change.changed_by %}
+                {{ variable.last_change.changed_by.first_name }}
+                {% else %}
+                —
+                {% endif %}
+            </div>
+            <div class="td">
+                {% if variable.last_change and variable.last_change.reason_text %}
+                {{ variable.last_change.reason_text|truncatewords:10 }}
+                {% else %}
+                —
+                {% endif %}
+                {% if variable.last_change and variable.last_change.reason_file %}
+                <a href="{{ variable.last_change.reason_file.url }}" target="_blank">Файл</a>
+                {% else %}
+                —
+                {% endif %}
+            </div>
+
+
+
+        </div>
+        {% endfor%}
+        </table>
+
+
+
+        {% if messages %}
+        <div id="messagesModal" class="modal-overlay" style="display: flex;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Отчет</h5>
+                    <button type="button" class="close-btn" onclick="closeMessagesModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    {% for message in messages %}
+                    {% if message.tags == 'success' %}
+                    <p style="background-color: rgba(0, 128,0, 0.2); padding: 5px; margin-top: 10px;">{{ message|safe }}</p>
+                    {% endif %}
+                    {% endfor %}
+                    {% for message in messages %}
+                    {% if message.tags == 'error' %}
+                    <p style="background-color: rgba(128, 0,0, 0.2); padding: 5px; margin-top: 10px;">{{ message|safe }}</p>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+
+        <script>
+            // Автоматически закрыть попап с сообщениями через 5 секунд
+            setTimeout(function () {
+                const modal = document.getElementById("messagesModal");
+                if (modal) {
+                    modal.style.display = "none";
+                }
+            }, 5000); // 5000 мс = 5 секунд
+        </script>
+        {% endif %}
+    </div>
+</div>
+<div class="right_menu" id="menu1">
+    <!-- Добавить внутрь каждого меню -->
+    <button class="close-menu-btn" aria-label="Закрыть меню">×</button>
+    <div class="right_menu_content">
+        <h2>Добавление переменной</h2>
+       <form action="" method="post">
+            {% csrf_token %}
+            <div class="table table_task" style="box-shadow: none;">
+
+                <div class="tr">
+                    <div class="td" style="width: 150px;">Наименование:</div>
+                    <div class="td">
+                        <input id="name" value="{{storage.name}}" class="material-input" name="name" required
+                            placeholder=" ">
+                    </div>
+                </div>
+
+
+
+                <div class="tr">
+                    <div class="td">Назначение:</div>
+                    <div class="td">
+
+                        <input value="{{storage.quantity}}" class="material-input" name="assignment" required
+                            placeholder=" ">
+
+                    </div>
+                </div>
+
+                <div class="tr">
+                    <div class="td">Начальное значение:</div>
+                    <div class="td">
+                        <input value='{{storage.sap|default:""}}' class="material-input" required name="initial_value"
+                            placeholder=" ">
+                    </div>
+                </div>
+                <div class="tr">
+                    <div class="td">Установить значение:</div>
+                    <div class="td">
+                        <input value='{{storage.sap|default:""}}' class="material-input" required name="initial_value_new"
+                            placeholder=" ">
+                    </div>
+                </div>
+                 <div class="tr">
+                    <div class="td">Введите причину:</div>
+                    <div class="td">
+                        <input value='{{storage.sap|default:""}}' class="material-input"  name="reason_value"placeholder=" ">
+                    </div>
+                </div>
+
+
+                <div class="tr">
+                    <div class="td">Единица изменерения:</div>
+                    <div class="td">
+                        <input type="text" class="material-input" placeholder=" " name="unit">
+                    </div>
+                </div>
+                 <div class="tr">
+                    <div class="td">Процессовая станция:</div>
+                    <div class="td">
+                        <input type="text" class="material-input" required placeholder=" " name="process_station">
+                    </div>
+                </div>
+                <div class="tr">
+                    <div class="td">Расположение:</div>
+                    <div class="td">
+                        <input type="text" class="material-input" required placeholder=" " name="project">
+                    </div>
+                </div>
+
+                <button type="submit" class="material-button">Создать</button>
+            </div>
+
+    </div>
+    </form>
+</div>
+
+<div class="right_menu" id="menu2">
+    <button class="close-menu-btn" aria-label="Закрыть меню">×</button>
+    <div class="right_menu_content">
+
+        <h2 id="popup-title" style="padding-left: 10px;">Загрузка…</h2>
+
+        <div id="popup-variable" style="margin-top: 20px; margin-bottom: 30px;"></div>
+
+        <h3 style="padding-left: 10px ;">История изменений</h3>
+        
+        <div class="table table_task" id="popup-history" style="box-shadow:none; padding-left:0; margin-bottom:16px;">
+            
+        </div>
+        
+    </div>
+</div>
+
+ <script>
+        $(document).ready(function () {
+            let debounceTimeout;
+            // Функция для выполнения AJAX-запроса
+            function fetchResults() {
+                const formData = $('#search-form').serialize(); // Сериализуем данные формы
+
+                // Проверка: если все поля пусты, очищаем параметры для загрузки всех записей
+                if ($('#search-form input').filter(function () {
+                        return this.value.trim() !== '';
+                    }).length === 0) {
+                    $.ajax({
+                        url: '{% url "archive_variables" %}', // URL для полного списка
+                        data: {}, // Отправляем пустой объект для получения всех записей
+                        success: function (data) {
+                            $('#results').html(data); // Обновляем контейнер
+                        },
+                        error: function (xhr) {
+                            $('#results').html('<p>Error occurred while fetching data.</p>');
+                        }
+                    });
+                } else {
+                    // Если есть хотя бы одно значение, выполняем поиск
+                    $.ajax({
+                        url: '{% url "archive_variables" %}', // URL для поиска
+                        data: formData, // Данные формы
+                        success: function (data) {
+                            $('#results').html(data); // Обновляем контейнер
+                        },
+                        error: function (xhr) {
+                            $('#results').html('<p>Error occurred while fetching data.</p>');
+                        }
+                    });
+                }
+            }
+
+            // Обертка для debounce
+            function debounce(func, delay) {
+                return function () {
+                    clearTimeout(debounceTimeout);
+                    debounceTimeout = setTimeout(func, delay);
+                };
+            }
+
+
+            // Событие ввода текста в полях формы (input) с дебаунсом
+            $('#search-form input').on('input', debounce(function () {
+                fetchResults(); // Выполняем поиск с задержкой
+            }, 500)); // 300 мс задержка
+
+            // Событие отправки формы (при клике на кнопку)
+            $('#search-form').on('submit', function (e) {
+                e.preventDefault(); // Отключаем стандартную отправку формы
+                fetchResults(); // Выполняем поиск
+            });
+        });
+    </script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const popup = document.getElementById('menu2');
+    const rows = document.querySelectorAll('.variable-row');
+    const VARIABLE_AJAX_URL = "{% url 'variable_detail_ajax' 0 %}";
+
+    if (!popup) {
+        console.error('Popup #menu2 not found');
+        return;
+    }
+
+    rows.forEach(row => {
+        row.addEventListener('click', function (e) {
+            e.stopPropagation();
+
+            const variableId = this.dataset.variableId;
+            if (!variableId) return;
+
+            openPopup();
+            loadVariable(variableId);
+        });
+    });
+
+    function loadVariable(variableId) {
+        document.getElementById('popup-title').textContent = 'Загрузка…';
+        document.getElementById('popup-history').textContent = 'Загрузка…';
+
+        fetch(VARIABLE_AJAX_URL.replace('0', variableId))
+            .then(res => res.json())
+            .then(data => {
+
+                document.getElementById('popup-title').textContent = data.name;
+                const archive_id = data.id;
+                document.getElementById('popup-variable').innerHTML = `
+                
+                    <div class="table table_task" style="box-shadow: none; padding-left: 0; ">
+                        
+                        <div class="tr">
+                            <div class="td">Назначение:</div>
+                            <div class="td" id="td-assignment">  ${data.assignment || '—'}</div>
+                        </div>
+                        <div class="tr">
+                            <div class="td">Начальное значение:</div>
+                            <div class="td" id="td-initial"> ${data.initial_value || '—'} ${data.unit}</div>
+                        </div>
+                        <div class="tr">
+                            <div class="td">Установленное значение:</div>
+                            <div class="td" id="td-set"> ${data.set_value || '—'} ${data.unit}</div>
+                        </div>
+                        <div class="tr">
+                            <div class="td">Расположение:</div>
+                            <div class="td" id="td-location"> ${data.location_project || '—'}</div>
+                        </div> 
+                        
+                             
+                         
+                     
+                    
+                        
+                    
+                             
+                    
+                    </div>
+                    <div id="archive_manager"  >
+                        <form action="" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <input type="hidden" name="archive-form" value="">
+                <input  value="${data.id || '—'}" class="material-input" name="id_variable" required
+                            placeholder=" " style="display:none;">
+
+                
+
+                <button type="submit"
+                        style="width:190px"
+                        class="material-button">
+                    Из архива 
+                </button>
+            </form>
+                    </div>
+                `;
+
+                const historyContainer = document.getElementById('popup-history');
+
+if (!data.history || !data.history.length) {
+    historyContainer.innerHTML = 'История пуста';
+} else {
+    historyContainer.innerHTML = `
+        <div class="tr">
+            <div class="th">Дата изменения:</div>
+            <div class="th">Кем изменено:</div>
+            <div class="th">Старое значение:</div>
+            <div class="th">Новое значение:</div>
+            <div class="th">Причина:</div>
+            <div class="th">Файл:</div>
+        </div>
+
+        ${data.history.map(h => `
+            <div class="tr">
+                <div class="td">${h.date || '—'}</div>
+                <div class="td">${h.user || '—'}</div>
+                <div class="td">${h.old_value || '—'}</div>
+                <div class="td">${h.new_value || '—'}</div>
+                <div class="td">${h.reason_text || '—'}</div>
+                <div class="td">
+                    ${h.reason_file 
+                        ? `<a href="${h.reason_file}" target="_blank">Файл</a>` 
+                        : '—'}
+                </div>
+            </div>
+        `).join('')}
+    `;
+}
+
+            });
+    }
+
+    function openPopup() {
+        popup.classList.add('right_menu_active');
+    }
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.right_menu') && !e.target.closest('.variable-row')) {
+            popup.classList.remove('right_menu_active');
+        }
+    });
+
+});
+</script>
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const menuBtns = document.querySelectorAll('.menu-btn');
+    const menus = document.querySelectorAll('.right_menu'); // ✅ ТОЧКА
+
+    menuBtns.forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation(); // ✅ важно
+
+            const menuId = this.getAttribute('data-menu');
+            const targetMenu = document.getElementById(`menu${menuId}`);
+
+            // Закрываем все другие меню
+            menus.forEach(menu => {
+                if (menu !== targetMenu) {
+                    menu.classList.remove('right_menu_active');
+                }
+            });
+
+            // Открываем / закрываем нужное
+            targetMenu.classList.toggle('right_menu_active');
+        });
+    });
+
+    // Закрытие меню при клике вне его
+    document.addEventListener('click', function (e) {
+        const isClickOnBtn = e.target.closest('.menu-btn');
+        const isClickOnMenu = e.target.closest('.right_menu'); // ✅ ТОЧКА
+
+        if (!isClickOnBtn && !isClickOnMenu) {
+            menus.forEach(menu => {
+                menu.classList.remove('right_menu_active');
+            });
+        }
+    });
+
+});
+</script>
+
+<script>
+    // Скрипт для закрытия меню по кнопке внутри
+    document.addEventListener('DOMContentLoaded', function () {
+        const closeBtns = document.querySelectorAll('.close-menu-btn');
+
+        closeBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const menu = this.closest('.right_menu');
+                if (menu) {
+                    menu.classList.remove('right_menu_active');
+
+                    
+
+                }
+            });
+        });
+    });
+</script>
+
+<script>
+    // Управление попапом сообщений
+    function closeMessagesModal() {
+        const modal = document.getElementById("messagesModal");
+        if (modal) modal.style.display = "none";
+    }
+
+
+
+    function closeWriteOffModal() {
+        document.getElementById("writeOffModal").style.display = "none";
+    }
+
+    function closeWriteOffModalOnClickOutside(event) {
+        if (event.target === document.getElementById("writeOffModal")) {
+            closeWriteOffModal();
+        }
+    }
+
+    // Назначение обработчиков
+    document.querySelectorAll(".write-off-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            openWriteOffModal(this);
+        });
+    });
+</script>
+
+<script>
+    const VARIABLE_AJAX_URL = "{% url 'variable_detail_ajax' 0 %}";
+    const CSRF_TOKEN = "{{ csrf_token }}";
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const VARIABLE_AJAX_URL = "{% url 'variable_detail_ajax' 0 %}";
+    const params = new URLSearchParams(window.location.search);
+    const variableId = params.get('open_variable');
+
+    if (!variableId) return;
+
+    // открываем popup
+    const popup = document.getElementById('menu2');
+    popup.classList.add('right_menu_active');
+
+    fetch(VARIABLE_AJAX_URL.replace('0', variableId))
+            .then(res => res.json())
+            .then(data => {
+
+                document.getElementById('popup-title').textContent = data.name;
+
+                document.getElementById('popup-variable').innerHTML = `
+                
+                    <div class="table table_task" style="box-shadow: none; padding-left: 0; ">
+                        
+                        <div class="tr">
+                            <div class="td">Назначение:</div>
+                            <div class="td" id="td-assignment">  ${data.assignment || '—'}</div>
+                        </div>
+                        <div class="tr">
+                            <div class="td">Начальное значение:</div>
+                            <div class="td" id="td-initial"> ${data.initial_value || '—'} ${data.unit}</div>
+                        </div>
+                        <div class="tr">
+                            <div class="td">Установленное значение:</div>
+                            <div class="td" id="td-set"> ${data.set_value || '—'} ${data.unit}</div>
+                        </div>
+                        <div class="tr">
+                            <div class="td">Расположение:</div>
+                            <div class="td" id="td-location"> ${data.location_project || '—'}</div>
+                        </div> 
+                        
+                             
+                         
+                    
+                `;
+
+                const historyContainer = document.getElementById('popup-history');
+
+if (!data.history || !data.history.length) {
+    historyContainer.innerHTML = 'История пуста';
+} else {
+    historyContainer.innerHTML = `
+        <div class="tr">
+            <div class="th">Дата изменения:</div>
+            <div class="th">Кем изменено:</div>
+            <div class="th">Старое значение:</div>
+            <div class="th">Новое значение:</div>
+            <div class="th">Причина:</div>
+            <div class="th">Файл:</div>
+        </div>
+
+        ${data.history.map(h => `
+            <div class="tr">
+                <div class="td">${h.date || '—'}</div>
+                <div class="td">${h.user || '—'}</div>
+                <div class="td">${h.old_value || '—'}</div>
+                <div class="td">${h.new_value || '—'}</div>
+                <div class="td">${h.reason_text || '—'}</div>
+                <div class="td">
+                    ${h.reason_file 
+                        ? `<a href="${h.reason_file}" target="_blank">Файл</a>` 
+                        : '—'}
+                </div>
+            </div>
+        `).join('')}
+    `;
+}
+
+            });
+    })
+
+    
+;
+</script>
+
+<script>
+document.addEventListener('click', function(e) {
+    if (e.target && e.target.id === 'edit-btn') {
+        console.log('Редактировать нажато');
+
+        const assignmentDiv = document.getElementById('td-assignment');
+        const initialDiv = document.getElementById('td-initial');
+        const setDiv = document.getElementById('td-set');
+        const locationDiv = document.getElementById('td-location');
+        const new_value = document.getElementById('td-new-value');
+        const new_reason = document.getElementById('td-reason');
+        const assignmentVal = assignmentDiv.textContent.trim() === '—' ? '' : assignmentDiv.textContent.trim();
+        const initialVal = initialDiv.textContent.trim().split(' ')[0];
+        
+        const locationVal = locationDiv.textContent.trim() === '—' ? '' : locationDiv.textContent.trim();
+        new_value.innerHTML = `<input value="" class="material-input" name="new_value1" placeholder=" ">`;
+        new_reason.innerHTML = `<input value="" class="material-input" name="reason"  placeholder=" ">`;
+        assignmentDiv.innerHTML = `<input type="text" name="assignment" value="${assignmentVal}" class="material-input">`;
+        initialDiv.innerHTML = `<input type="text" name="initial_value" value="${initialVal}" class="material-input">`;
+       
+        locationDiv.innerHTML = `<input type="text" name="location_project_edit" value="${locationVal}" class="material-input">`;
+    }
+});
+</script>
+
+
+<script>
+document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'archive_btn') {
+        console.log('Архивация нажата');
+
+        const archiveDiv = document.getElementById('archive_manager');
+        if (!archiveDiv) return;
+
+        // id переменной — можно брать откуда угодно
+        // например, data-id на кнопке
+        const variableId = e.target.dataset.variableId || '';
+
+        archiveDiv.innerHTML = `
+            <br>
+            <form action="" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <input type="hidden" name="archive-form" value="">
+                <input  value="${variableId}" class="material-input" name="id_varieble" required
+                            placeholder=" " style="display:none;">
+
+                <div style="margin-bottom:12px;">
+                    <label style="display:block; margin-bottom:6px;">
+                        <input type="radio" name="initial_source" value="current"  >
+                        Использовать начальное значение
+                    </label>
+
+                    <label style="display:block;">
+                        <input type="radio" name="initial_source" value="set" checked>
+                        Использовать установленное значение
+                    </label>
+                </div>
+
+                <button type="submit"
+                        style="width:190px"
+                        class="material-button">
+                    Архивировать 
+                </button>
+            </form>
+        `;
+    }
+});
+</script>
+
+</body>
+
+</html>
+
+
+
+
+
+
+
+
+
+{% endblock %}

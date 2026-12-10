@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!--<link rel="stylesheet" href="{% static 'css/style.css' %}?{% now 'U' %}">-->
+    <link rel="shortcut icon" type="image/png" href='{% static "icon.ico" %}'>
+    <link rel="stylesheet" href="{% static 'css/style.css' now U %}">
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Датчики ДТУ</title>
+</head>
+
+<body>
+    <style>
+        .messages {
+            padding: 30px;
+            min-height: 50px;
+            width: 500px;
+            border-radius: 10px;
+            background: rgba(202, 16, 16, 0.5);
+            color: white !important;
+            position: relative;
+        }
+
+        .messages div {
+            color: white;
+        }
+
+
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+            background-color: #ccc;
+            border-radius: 34px;
+            transition: 0.3s;
+        }
+
+        .slider::before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        input:checked+.slider {
+            background-color: #4CAF50;
+        }
+
+        input:checked+.slider::before {
+            transform: translateX(24px);
+        }
+
+        .toggle-label {
+            margin-left: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        
+
+        #card_number.focused {
+            opacity: 1;
+        }
+
+        /* Скрыть инпут, если режим выключен */
+        #card_number:not(.focused) {
+            opacity: 0;
+            pointer-events: none;
+            height: 0;
+            padding: 0;
+            border: none;
+            margin: 0;
+        }
+    </style>
+    <div class="content_login">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="plashka">
+            <h1>Личный кабинет</h1>
+            <h4>Авторизация</h4>
+            <form class="loginf" action="" method="post">
+                {% csrf_token %}
+                <div>
+                    {{ userloginform.username }}
+                </div>
+                <div>
+                    {{ userloginform.password }}
+                </div>
+
+                <!-- Кнопка-переключатель -->
+                <div class="toggle-container">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="card-mode-toggle">
+                        <span class="slider"></span>
+                        <span class="toggle-label">Режим карты</span>
+                    </label>
+                </div>
+                <div>
+                    <!-- Инпут для кода карты (изначально скрыт, но фокусируемый) -->
+                    <input type="password" id="card_number" class="material-input" name="card_number" placeholder="Приложите карту"
+                        autocomplete="off" spellcheck="false">
+                </div>
+                <button class="button" style="width: 280px;  margin-left: 24px;" type="submit">Войти</button>
+            </form>
+        </div>
+    </div>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: url('{% static "img/login.jpg" %}') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .material-input {
+            background: rgba(255, 255, 255, 0.2) !important;
+            /* Белый полупрозрачный фон */
+            ;
+        }
+
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const toggle = document.getElementById('card-mode-toggle');
+          const cardInput = document.getElementById('card_number');
+        
+          // Переключение режима
+          toggle.addEventListener('change', function () {
+            if (this.checked) {
+              cardInput.classList.add('focused');
+              cardInput.focus();
+            } else {
+              cardInput.classList.remove('focused');
+              cardInput.value = ''; // очистить при выключении (опционально)
+            }
+          });
+        
+          // Насильно удерживать фокус в режиме карты
+          cardInput.addEventListener('blur', function () {
+            // Если режим включён — вернуть фокус через 10 мс
+            if (toggle.checked) {
+              setTimeout(() => {
+                if (toggle.checked) {
+                  cardInput.focus();
+                }
+              }, 10);
+            }
+          });
+        
+          // Автоотправка при вводе (например, 10 символов)
+          cardInput.addEventListener('input', function () {
+            if (this.value.length >= 10) {
+              document.querySelector('form').submit();
+            }
+          });
+        });
+        </script>
+</body>
+
+
+</html>

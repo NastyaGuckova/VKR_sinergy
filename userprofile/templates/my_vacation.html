@@ -1,0 +1,185 @@
+{% extends 'base_profile.html' %}
+
+{% block content %}
+{% load static %}
+
+<style>
+    .content{width: calc(100% - 40px) !important; 
+    background-color: white; min-height: 200px;
+    border-radius: 6px;
+    box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+    padding:20px
+    }
+    </style>
+<style>
+    .container {
+            width: 90%;
+            max-width: 535px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin: 10px 0;
+            padding: 16px;
+            transition: 0.5s;
+            position: relative;
+        }
+        .card:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.30);
+            transition: 0.5s;
+        }
+        .status {
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+    .pending_status { background-color: #ffeb3b; color: #795548; }
+    .approved_status { background-color: #4caf50; color: white; }
+    .rejected_status { background-color: #f44336; color: white; }
+    .dates {
+        margin-top: 8px;
+        font-size: 14px;
+        color: #555;
+        }    
+</style>
+
+
+
+    {% if  vacations %}
+        {% for vacation in vacations  %}
+            <div class="container">
+                <div class="card">
+                    {% if vacation.status == 'На утверждении'  %}
+                        <span class="status pending_status">{{vacation.status}}</span>
+                    {% elif vacation.status == 'Утвержден' %}
+                        <span class="status pending_status">{{vacation.status}}</span>
+                    {% elif vacation.status == 'Отклонён' %}
+                        <span class="status pending_status">{{vacation.status}}</span>    
+                    {% endif %}
+                    <div class="dates">С {{vacation.date_start}} по {{vacation.date_end}}</div>
+                </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>У Вас нет запланированного отпуска</p>
+        <br>
+    {% endif  %}
+
+
+
+    <h2>Запланировать отпуск</h2>
+    <br>
+    <form action="" method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <input type="date" class="material-input" type="text" id="date"  name="datestart_1" 
+                required placeholder=" ">
+            <label for="date" class="material-label">Дата начала отпуска * </label>
+            <div class="mess-text"></div>
+        </div>
+        <div class="form-group">
+            <input type="date" class="material-input" type="text" id="date" name="dateend_1" 
+                required placeholder=" ">
+            <label for="date" class="material-label">Дата окончания отпуска * </label>
+            <div class="mess-text"></div>
+        </div>
+        <div id="inputs-container">
+            <!-- Сюда будут добавляться группы инпутов  tgISBMGS3F880--> 
+        </div>
+        <button type="button" class="material-button" style="background: #858585; width: 200px; font-size: 10px;" id="add-input-button">Добавить отпуск</button>
+        <br>
+        <button style="margin-top: 20px;" type="submit" class="material-button">Запланировать отпуск</button>
+    </form>
+
+</div>
+
+    <template id="input-group-template">
+        
+        <div class="chapter_task">
+            <div class="form-group">
+                <input type="date" class="material-input" type="text" id="date" name="datestart_" 
+                    placeholder=" ">
+                <label for="date" class="material-label">Дата начала отпуска * </label>
+                <div class="mess-text"></div>
+            </div>
+            <div class="form-group">
+                <input type="date" class="material-input" type="text" id="date" name="dateend_" 
+                    placeholder=" ">
+                <label for="date" class="material-label">Дата окончания отпуска * </label>
+                <div class="mess-text"></div>
+            </div>
+        
+        </div>
+        
+
+        <br>
+
+</div>
+</template>
+
+
+<script>
+    // Получаем сегодняшнюю дату
+    const today = new Date();
+    const dd = String(today.getDate()).padStart(2, '0');
+    const mm = String(today.getMonth() + 1).padStart(2, '0'); // Январь - 0
+    const yyyy = today.getFullYear();
+    // Форматируем дату в формате YYYY-MM-DD
+    const formattedDate = `${yyyy}-${mm}-${dd}`;
+
+    // Находим все input с типом date и устанавливаем минимальную дату
+    const dateInputs = document.querySelectorAll('input[type="date"]');
+    dateInputs.forEach(input => {
+        input.setAttribute('min', formattedDate);
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        let counter = 2; // Счетчик для уникальных имен
+
+        document.getElementById('add-input-button').addEventListener('click', function() {
+            const container = document.getElementById('inputs-container');
+            const template = document.getElementById('input-group-template');
+
+            if (!container || !template) {
+                console.error('Контейнер или шаблон не найдены!');
+                return;
+            }
+
+            // Клонируем шаблон
+            const clone = document.importNode(template.content, true);
+
+            // Обновляем id, name, for и текст label
+            const inputs = clone.querySelectorAll('input, textarea');
+            const labels = clone.querySelectorAll('label');
+
+            inputs.forEach((input, index) => {
+                const originalName = input.getAttribute('name'); // Получаем исходное имя (например, "short_task_")
+                const originalId = input.getAttribute('id'); // Получаем исходный id (например, "textInput")
+
+                // Обновляем name и id
+                input.setAttribute('name', `${originalName}${counter}`);
+                input.setAttribute('id', `${originalId}${counter}`);
+
+                // Обновляем атрибут for у соответствующего label
+                const label = labels[index];
+                label.setAttribute('for', `${originalId}${counter}`);
+
+                // Обновляем текст label (добавляем счетчик в начало)
+                label.textContent = `${counter}. ${label.textContent}`;
+            });
+
+            // Добавляем клонированную группу в контейнер
+            container.appendChild(clone);
+
+            // Увеличиваем счетчик для следующей группы
+            counter++;
+        });
+    });
+</script>
+{% endblock %}
