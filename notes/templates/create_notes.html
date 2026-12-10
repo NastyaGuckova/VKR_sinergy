@@ -1,0 +1,127 @@
+{% extends 'base_notes.html' %}
+{% load static %}
+{% block content %}
+
+
+
+
+<style>
+    .form {
+        width: calc(100% - 40px) !important;
+    }
+
+    #editor {
+        height: 500px;
+    }
+    .content{
+        background: #fff;
+        padding: 15px;
+        border-radius: 4px;
+    }
+    
+</style>
+
+
+    <form method="post" method="POST" id="form" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+
+            <input type="text" class="material-input" value="Новая заметка"  required id="textInput"
+                maxlength="100" name="name_note">
+            <label for="short_task" class="material-label">Название заметки*</label>
+            
+        </div>
+        <textarea id="editor" name="context" spellcheck="false"></textarea>
+
+        <div id="preview"></div>
+        <br>
+        <h4 style='font-weight:normal'>Дать доступ к заметке:</h4>
+            <br>
+            {% for item in department %}
+            <label for="user_{{item.username}}" class="material-checkbox">
+                <input type="checkbox" name="shared" id="user_{{item.username}}" value="{{item.username}}" />
+                <span class="custom-checkbox"></span>
+                {{item.first_name}}
+            </label>
+            {% endfor %}
+            <br>
+        <div class="form-group">
+            <input type="date" class="material-input" type="text" id="date" name="date" 
+                placeholder=" ">
+            <label for="date" class="material-label">Напоминание</label>
+            <div class="mess-text">Придет напоминание на почту</div>
+        </div>
+        <div style="display:flex; flex-direction:row">
+            <h4 style="line-height:26px">Сделать заметку публичной внутри отдела</h4>
+            <br>
+            <label for="option3" class="material-checkbox">
+                <input type="checkbox" name="public" id="option3"  />
+                <span class="custom-checkbox"></span>    
+        </div>
+        <button type="submit" class="material-button">Создать</button>
+    </form>
+    
+
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.css">
+<script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>
+
+<!--<script src="{% static 'js/markdown_editor.js'  %}"></script>
+<script src="{% static 'js/markdown_view.js'  %}"></script>-->
+<script>
+    const simplemde = new SimpleMDE({
+        element: document.getElementById("editor"),
+        autosave: {
+            enabled: true,
+            uniqueId: "my-editor", // Уникальный идентификатор для хранения данных
+            delay: 1000 // Задержка автосохранения в миллисекундах
+        }
+    });
+
+    simplemde.codemirror.on("change", function () {
+        const markdown = simplemde.value();
+        document.getElementById("preview").innerHTML = simplemde.options.previewRender(markdown);
+    });
+
+    
+    simplemde.codemirror.on("drop", function (cm, e) {
+        e.preventDefault();
+        const files = e.dataTransfer.files;
+        if (files.length) {
+            const formData = new FormData();
+            formData.append("image", files[0]);
+            fetch('../upload_image/', { // Убедитесь, что URL правильный
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}' // Не забудьте добавить CSRF-токен
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const imageUrl = data.url;
+                    const cursor = cm.getCursor();
+                    cm.setValue(cm.getValue() + `![alt text](${imageUrl})`);
+                    cm.setCursor(cursor.line, cursor.ch + 1);
+                })
+                .catch(error => {
+                    console.error('Error during image upload:', error);
+                });
+        }
+    });
+</script>
+
+
+
+
+
+
+
+{% endblock %}

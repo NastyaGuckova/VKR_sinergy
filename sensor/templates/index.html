@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load static %}
+
+<div id="equ" style="display: none;">
+  {% for item in equi %}
+  <span>{{item.equipment_id}}</span>
+  {% endfor %}
+</div>
+<div id="equi_missed" style="display: none;">
+  {% for item in equi_missed %}
+  <span>{{item.equipment_id}}</span>
+  {% endfor %}
+</div>
+
+
+
+
+
+
+
+<div class="sidenav">
+  <div class="logo">
+      <img src="{% static 'img/xt1dw.png' %}" width="45" alt="">
+  </div>    
+      
+      <div class="gamburg">
+              <button id="menu-toggle"> <span></span> Меню</button>
+              <nav class="dropdown-menu" id="dropdown-menu">
+                  <ul>
+                      <li><a  style="margin-top: 10px;" href="../../../../tasks">Tasks</a></li>
+          {% if yourname.userprofile.department.name == 'АСУ' %}
+          <li><a  href="../../../../sensors">Sensors</a></li>
+          {% endif %}
+          <li><a  href="../../../../notes">Notes</a></li>
+         
+              <li><a  href="../../../../storage">Storage</a></li>
+                  </ul>
+              </nav>
+          
+        
+      </div>
+      {% if yourname.userprofile.username == 'ZabrodinEA' or yourname.userprofile.rights <= 1 %}
+  <a class="link" style="background-color: white;"  href="../../sensor/periodicity">Сменить <br> периодичность </a>
+  {% endif %}
+  <a class="link" id="eq1" href="../../sensor">ДП, ДЗИ и пожарные датчики <br> 1 раз в 14 дней </a>
+  <a class="link" id="eq12" href="../../sensor/s_ch">Преобразователи частоты <br> 1 раз в 90\60 дней </a>
+  <a class="link" id="eq2" href="../../sensor/vo">Оборудование вагоноопрокидывателей <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq15" style="padding-left: 40px;" href="../../sensor/vo1">ВО1 </a>
+  <a class="link" id="eq16" style="padding-left: 40px;" href="../../sensor/vo2">ВО2 </a>
+  <a class="link" id="eq3" href="../../sensor/conveer">Конвейерское оборудование <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq4" href="../../sensor/sr1">СР1 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq5" href="../../sensor/sr2">СР2 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq8" href="../../sensor/sr3">СР3 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq6" href="../../sensor/sr4">СР4 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq7" href="../../sensor/sp1">СП1 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq9" href="../../sensor/sp2">СП2 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq10" href="../../sensor/smrk1">СМРК1 <br> 1 раз в 6 месяцев</a>
+  <a class="link" id="eq11" href="../../sensor/smrk2">СМРК2 <br> 1 раз в 6 месяцев</a>
+</div>
+
+<form action="" method="get" style="display: none;">
+  <input value="" type="text" name="prosh_date_searh" id="prosh_date_input">
+
+  <input value="" type="text" name="fio_alfavit_search" id="fio_alfavit_search_input">
+
+  <input value="" type="text" name="next_date_searh" id="next_date_input">
+  <button id="input_serch_submit" type="submit"></button>
+</form>
+
+
+<div class="main">
+  <div class="menu_top">
+    <h2>{{category.name}}
+      <br>
+                    <span style="font-size: 13px; font-weight: normal; display: block; padding-bottom: 5px; ">
+                        <a href="/">Главная</a> /
+                        {% for crumb in breadcrumbs %}
+                            {% if forloop.last %}
+                                <a class="activeurl" href="{{ crumb.url }}">{{ crumb.name }}</a> 
+                            {% else  %}
+                                <a  href="{{ crumb.url }}">{{ crumb.name }}</a> /
+                            {% endif  %}    
+                        {% endfor %}
+                    </span>
+    </h2>
+
+    <div class="name" style="display: flex; flex-direction: row; gap: 10px;">
+      <a href="../sensor/stat" class="button"
+        style="margin-top: -11px;  padding-bottom: 15px !important; min-height: 12px; margin-left: 10px;">Статистика</a>
+      <a class="button " style="margin-top: -11px;  padding-bottom: 15px !important; min-height: 12px; "
+        href="../../../../userpofile">Профиль </a>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="button button_exit">Выйти</button>
+      </form>
+
+
+    </div>
+
+  </div>
+  <div class="menu_top" style="height: 50px;">
+    <h2></h2>
+
+    <div class="name" style="display: flex; flex-direction: row;">
+      <form method="post" action="" onkeypress="if(event.keyCode == 13) return false;">
+        {% csrf_token %}
+        <div class="caption">
+          <div class="select1" style="display: flex; flex-direction: column;">
+            <select name="select1" style="height: 33px;" id="sel" required>
+              <option selected value="">Выберите пользователя</option>
+              <option value="Расстегаев А.С">Расстегаев А.С</option>
+              <option value="Меньшенин К.Р">Меньшенин К.Р</option>
+              <option value="Забродин Е.А">Забродин Е.А</option>
+              <option value="Cемижонов А.В">Cемижонов А.В</option>
+              <option value="Степовой П.Е">Степовой П.Е</option>
+              <option value="Шабалин Н.Е">Шабалин Н.Е</option>
+              <option value="Чужайкин С.В">Чужайкин С.В</option>
+            </select>
+            <select style="height: 33px;" name="select2" id="sel2">
+              <option selected value="">Выберите второго пользователя (необязательно)</option>
+              <option value="Расстегаев А.С">Расстегаев А.С</option>
+              <option value="Меньшенин К.Р">Меньшенин К.Р</option>
+              <option value="Забродин Е.А">Забродин Е.А</option>
+              <option value="Cемижонов А.В">Cемижонов А.В</option>
+              <option value="Степовой П.Е">Степовой П.Е</option>
+              <option value="Шабалин Н.Е">Шабалин Н.Е</option>
+              <option value="Чужайкин С.В">Чужайкин С.В</option>
+            </select>
+          </div>
+          <button class="button" onclick="selec" title="Учитываются только те датчики, у которых указано примечание"
+            type="submit">Сформировать отчет</button>
+
+        </div>
+    </div>
+
+  </div>
+
+
+  <style>
+    .caption {
+      margin-top: -17px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .caption .left {
+      flex: 1;
+      text-align: left;
+    }
+
+    .caption .right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+  <div class="table">
+
+    <div class="tr">
+      <div class="th">Наименование</div>
+      <div class="th">Дата последней проверки
+        <br>
+
+        <div class="link_get_sort">
+          <img id="prosh_date_down" onclick="prosh_insert_sort('1')" src="{% static 'img/arrow.png' %}"
+            style="transform: rotate(-90deg);" width="15" alt="">
+          <img id="prosh_date_top" onclick="prosh_insert_sort('0')" src="{% static 'img/arrow.png' %}"
+            style="transform: rotate(90deg);" width="15" alt="">
+        </div>
+      </div>
+
+      <div class="th">Комментарий</div>
+      <div class="th">Проверил <a id="fio_alfavit_search" onclick="sort_fio('1')">А-Я</a></div>
+      <div class="th">Дата следующей проверки
+        <br>
+        <div class="link_get">
+          <img id="next_date_top" onclick="next_insert_sort('0')" src="{% static 'img/arrow.png' %}"
+            style="transform: rotate(-90deg);" width="15" alt="">
+          <img id="next_date_top" onclick="next_insert_sort('1')" src="{% static 'img/arrow.png' %}"
+            style="transform: rotate(90deg);" width="15" alt="">
+        </div>
+
+      </div>
+      <div class="th">Комментарий к новой проверке</div>
+    </div>
+    {% for item in sensor%}
+    {% if item.before_date <= 2 %} <div style="background: rgba(255,77,77,0.5);" class="tr">
+      {% else %}
+      <div class="tr">
+        {%endif%}
+        <div style="display: none;" class="td"><input name="idd{{forloop.counter}}" value="{{item.id}}"
+            type="text">{{item.id}}</div>
+        <div class="td">{{item.name}}</div>
+        {% if item.date %}
+        <div class="td">{{item.date|date:"d.m.Y"}}</div>
+        {% else %}
+        <div class="td">-</div>
+        {% endif %}
+        <div class="td">{{item.comm}}</div>
+        {% if item.user == None %}
+        <div class="td">-</div>
+        {%else%}
+        <div class="td">{{item.user}}</div>
+        {% endif %}
+        {% if item.date_next %}
+        <div class="td before_date">{{item.date_next|date:"d.m.Y"}}</div>
+        {% else %}
+        <div class="td">-</div>
+        {% endif %}
+        <div class="td" style="height: 60px; padding: 0;">
+          <input name="prim{{forloop.counter}}" class=" form-control" list="datalistOptions" id="exampleDataList"
+            style="width: 290px;" placeholder="Напишите или выберете примечание">
+          <datalist id="datalistOptions">
+            <option value="Датчик исправен. Работоспособен. ">
+            <option value="Датчик исправен. Опломбирован.">
+            <option value="Датчик не подключен.">
+
+          </datalist>
+        </div>
+
+      </div>
+      {% endfor %}
+  </div>
+  </form>
+</div>
+<script>
+  const toggleBtn = document.getElementById('menu-toggle');
+  const menu = document.getElementById('dropdown-menu');
+
+  function closeMenu() {
+      menu.classList.remove('active');
+  }
+
+  toggleBtn.addEventListener('click', () => {
+      menu.classList.toggle('active');
+  });
+
+  // Закрытие меню при клике вне его области
+  document.addEventListener('click', function (e) {
+      if (!toggleBtn.contains(e.target) && !menu.contains(e.target)) {
+          closeMenu();
+      }
+  });
+</script>
+<script>
+  //сортировка 
+  function prosh_insert_sort(optionn) {
+    elem_input = document.getElementById('prosh_date_input')
+    elem_input.value = optionn
+    elem_button = document.getElementById('input_serch_submit')
+    elem_button.click()
+  }
+  function next_insert_sort(optionn) {
+    elem_input = document.getElementById('next_date_input')
+    elem_input.value = optionn
+    elem_button = document.getElementById('input_serch_submit')
+    elem_button.click()
+  }
+  function sort_fio(optionn) {
+    elem_input = document.getElementById('fio_alfavit_search_input')
+    elem_input.value = optionn
+    elem_button = document.getElementById('input_serch_submit')
+    elem_button.click()
+  }
+</script>
+
+<script>
+  parent = document.getElementById('equ');
+  elems = parent.children;
+  el = []
+  for (i of elems) {
+    el.push(i.textContent);
+  }
+  uniqueArr = [...new Set(el)];
+  uniqueArr.forEach((num) => {
+    i = 'eq' + num
+    elem = document.getElementById(i);
+    elem.classList.add("yellow")
+
+  })
+
+  parent = document.getElementById('equi_missed');
+  elems = parent.children;
+  el = []
+  for (i of elems) {
+    el.push(i.textContent);
+  }
+  uniqueArr = [...new Set(el)];
+  uniqueArr.forEach((num) => {
+    i = 'eq' + num
+    elem = document.getElementById(i);
+    elem.classList.add("red")
+
+  })
+</script>
+{% endblock %}
+
+<style>
+  .foo {
+    background-color: bisque;
+  }
+</style>

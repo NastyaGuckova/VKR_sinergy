@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load static %}
+
+<div id="equ" style="display: none;">
+  {% for item in equi %}
+  <span>{{item.equipment_id}}</span>
+  {% endfor %}
+</div>
+<div id="equi_missed" style="display: none;">
+  {% for item in equi_missed %}
+  <span>{{item.equipment_id}}</span>
+  {% endfor %}
+</div>
+
+
+
+
+
+
+
+<div class="sidenav">
+  <div class="logo">
+      <img src="{% static 'img/xt1dw.png' %}" width="45" alt="">
+  </div>    
+      
+      <div class="gamburg">
+              <button id="menu-toggle"> <span></span> Меню</button>
+              <nav class="dropdown-menu" id="dropdown-menu">
+                  <ul>
+                      <li><a  style="margin-top: 10px;" href="../../../../tasks">Tasks</a></li>
+          {% if yourname.userprofile.department.name == 'АСУ' %}
+          <li><a  href="../../../../sensors">Sensors</a></li>
+          {% endif %}
+          <li><a  href="../../../../notes">Notes</a></li>
+         
+              <li><a  href="../../../../storage">Storage</a></li>
+                  </ul>
+              </nav>
+          
+        
+      </div>
+      
+      {% if yourname.userprofile.username == 'ZabrodinEA' or yourname.userprofile.rights <= 1 %}
+  <a class="link" style="background-color: white;"  href="../../sensor/periodicity">Сменить <br> периодичность </a>
+  {% endif %}
+  <a class="link" id="eq1" href="../../sensor">ДП, ДЗИ и пожарные датчики <br> 1 раз в 14 дней </a>
+  <a class="link" id="eq12" href="../../sensor/s_ch">Преобразователи частоты <br> 1 раз в 90\60 дней </a>
+  <a class="link" id="eq2" href="../../sensor/vo">Оборудование вагоноопрокидывателей <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq15" style="padding-left: 40px;" href="../../sensor/vo1">ВО1 </a>
+  <a class="link" id="eq16" style="padding-left: 40px;" href="../../sensor/vo2">ВО2 </a>
+  <a class="link" id="eq3" href="../../sensor/conveer">Конвейерское оборудование <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq4" href="../../sensor/sr1">СР1 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq5" href="../../sensor/sr2">СР2 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq8" href="../../sensor/sr3">СР3 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq6" href="../../sensor/sr4">СР4 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq7" href="../../sensor/sp1">СП1 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq9" href="../../sensor/sp2">СП2 <br> 1 раз в 30 дней</a>
+  <a class="link" id="eq10" href="../../sensor/smrk1">СМРК1 <br> 1 раз в 6 месяцев</a>
+  <a class="link" id="eq11" href="../../sensor/smrk2">СМРК2 <br> 1 раз в 6 месяцев</a>
+</div>
+
+<form action="" method="get" style="display: none;">
+  <input value="" type="text" name="prosh_date_searh" id="prosh_date_input">
+
+  <input value="" type="text" name="fio_alfavit_search" id="fio_alfavit_search_input">
+
+  <input value="" type="text" name="next_date_searh" id="next_date_input">
+  <button id="input_serch_submit" type="submit"></button>
+</form>
+
+
+<div class="main">
+  <div class="menu_top">
+    <h2>Изменение периодичности проверки датчиков
+      <br>
+                    <span style="font-size: 13px; font-weight: normal; display: block; padding-bottom: 5px; ">
+                        <a href="/">Главная</a> /
+                        {% for crumb in breadcrumbs %}
+                            {% if forloop.last %}
+                                <a class="activeurl" href="{{ crumb.url }}">{{ crumb.name }}</a> 
+                            {% else  %}
+                                <a  href="{{ crumb.url }}">{{ crumb.name }}</a> /
+                            {% endif  %}    
+                        {% endfor %}
+                    </span>
+    </h2>
+
+    <div class="name" style="display: flex; flex-direction: row; gap: 10px;">
+      <a href="../sensor/stat" class="button"
+        style="margin-top: -11px;  padding-bottom: 15px !important; min-height: 12px; margin-left: 10px;">Статистика</a>
+      <a class="button " style="margin-top: -11px;  padding-bottom: 15px !important; min-height: 12px; "
+        href="../../../../userpofile">Профиль </a>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="button button_exit">Выйти</button>
+      </form>
+
+
+    </div>
+
+  </div>
+  
+
+
+  <style>
+    .caption {
+      margin-top: -17px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .caption .left {
+      flex: 1;
+      text-align: left;
+    }
+
+    .caption .right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+  <div class="table">
+  <form method="post">
+    {% csrf_token %}
+    <div class="tr">
+      <div class="th">Наименование</div>
+      <div class="th">Переодиночсть</div>
+      <div class="th">Дата последней проверки
+        <br>
+
+        
+      </div>
+
+      
+      
+      <div class="th">Дата следующей проверки
+        <br>
+        
+
+      </div>
+      <div class="th">Новая переодичность
+        <br>
+        <button type="submit" class="button" style="margin-top: 0px; padding: 5px 10px; font-size: 12px;">Сохранить</button>
+      </div>
+    </div>
+    {% for item in sensor%}
+    
+      <div class="tr">
+        
+        <div style="display: none;" class="td"><input name="idd{{forloop.counter}}" value="{{item.id}}"
+            type="text">{{item.id}}</div>
+        <div class="td">{{item.equipment}} : {{item.name}}</div>
+        <div class="td">{{item.before_date}}</div>
+        {% if item.date %}
+        <div class="td">{{item.date|date:"d.m.Y"}}</div>
+        {% else %}
+        <div class="td">-</div>
+        {% endif %}
+        
+        {% if item.date_next %}
+        <div class="td before_date">{{item.date_next|date:"d.m.Y"}}</div>
+        {% else %}
+        <div class="td">-</div>
+        {% endif %}
+        <div class="td" style="height: 60px; padding: 0;">
+          <input type="number" name="prim{{forloop.counter}}" class=" form-control" 
+            style="width: 240px;" placeholder="Введите новую периодичность" >
+          
+
+          </datalist>
+        </div>
+
+      </div>
+      {% endfor %}
+  </div>
+  </form>
+</div>
+
+
+
+<script>
+  parent = document.getElementById('equ');
+  elems = parent.children;
+  el = []
+  for (i of elems) {
+    el.push(i.textContent);
+  }
+  uniqueArr = [...new Set(el)];
+  uniqueArr.forEach((num) => {
+    i = 'eq' + num
+    elem = document.getElementById(i);
+    elem.classList.add("yellow")
+
+  })
+
+  parent = document.getElementById('equi_missed');
+  elems = parent.children;
+  el = []
+  for (i of elems) {
+    el.push(i.textContent);
+  }
+  uniqueArr = [...new Set(el)];
+  uniqueArr.forEach((num) => {
+    i = 'eq' + num
+    elem = document.getElementById(i);
+    elem.classList.add("red")
+
+  })
+</script>
+{% endblock %}
+
+<style>
+  .foo {
+    background-color: bisque;
+  }
+</style>
