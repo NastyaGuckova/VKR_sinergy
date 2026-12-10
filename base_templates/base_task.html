@@ -1,0 +1,381 @@
+{% extends 'base_global.html' %}
+{% load static %}
+
+    {% block sidebar %}
+        <a href="../../../../tasks/mytask">Мои задачи</a>
+        {% if yourname.userprofile.department.name == 'IT' and yourname.userprofile.rights > 1 %}
+        {% else %}
+
+        <a href="../../../../tasks/task_create">Создать задачу</a>
+        {% endif %}
+        <a href="../../../../tasks/archive">Архив</a>
+        <a href="../../../../tasks/responsible">Я ответственный</a>
+
+
+    </div>
+    {% endblock %}
+        
+    
+    
+
+    
+            
+
+
+
+    {% block scripts %}
+
+    <script>
+        function convert_date_format(date_string) {
+    let date = date_string.split('.', 3);
+    return date[1] + '/' + date[0] + '/' + date[2];
+}
+
+let date = new Date();
+
+$('.deadline').each(function (index, element) {
+    // Находим "строку" — родительский div с классом tr
+    const $row = $(element).closest('.tr');
+    
+    // Список запрещённых словосочетаний (можно расширять)
+    const forbiddenWords = ['На утверждении', 'На утверждении отв л','Отложена'];
+
+    // Проверяем все ячейки в этой "строке"
+    let hasForbiddenWord = false;
+    $row.find('.td').each(function () {
+        const text = $(this).text().trim();
+        if (forbiddenWords.some(word => text.includes(word))) {
+            hasForbiddenWord = true;
+            return false; // выходим из .each()
+        }
+    });
+
+    // Если найдено запрещённое слово — ничего не делаем
+    if (hasForbiddenWord) {
+        return; // пропускаем эту строку
+    }
+
+    // Получаем дату из элемента с классом deadline
+    const dateString = $(element).text().trim();
+    const deadlineDate = new Date(convert_date_format(dateString));
+    
+    // Вычисляем разницу в днях
+    const diffTime = deadlineDate - date;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    // Добавляем классы к строке (div.tr)
+    if (diffDays <= 3) {
+        $row.addClass("yellow");
+    }
+    if (diffDays < 0) {
+        $row.addClass("red");
+    }
+});
+    </script>
+
+    <script>
+        // Функция для проверки пустоты элемента и запуска мигания кнопки
+        function checkAndBlink() {
+            const equElement = document.getElementById('equ1');
+            const equMissedElement = document.getElementById('equ_missed1');
+            const button = document.querySelector('.sensors'); // Выбираем элемент с классом taski
+
+            // Проверяем, пусты ли элементы
+            const isEquNotEmpty = equElement && equElement.textContent.trim() !== '';
+            const isEquMissedNotEmpty = equMissedElement && equMissedElement.textContent.trim() !== '';
+
+            // Если оба элемента не пустые, мигаем красным
+            if (isEquNotEmpty && isEquMissedNotEmpty) {
+                blinkButton(button, 'red', 'white'); // Красный с белым текстом
+            }
+            // Если только элемент equ не пустой, мигаем желтым
+            else if (isEquNotEmpty) {
+                blinkButton(button, '#CEC217', 'black'); // Желтый с черным текстом
+            }
+            else if (isEquMissedNotEmpty) {
+                blinkButton(button, 'red', 'white'); // Желтый с черным текстом
+            }
+        }
+
+        // Функция для мигания кнопки
+        function blinkButton(button, color, textColor) {
+            let isBlinking = false;
+            // Запускаем мигание
+            setInterval(() => {
+                if (button) {
+                    button.style.backgroundColor = isBlinking ? color : '';
+
+                    isBlinking = !isBlinking;
+                }
+            }, 1500); // Мигание каждые 500 мс
+        }
+
+        // Запускаем проверку при загрузке страницы
+        window.onload = checkAndBlink;
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            let debounceTimeout;
+            // Функция для выполнения AJAX-запроса
+            function fetchResults() {
+                const formData = $('#search-form').serialize(); // Сериализуем данные формы
+
+                // Проверка: если все поля пусты, очищаем параметры для загрузки всех записей
+                if ($('#search-form input').filter(function () {
+                    return this.value.trim() !== '';
+                }).length === 0) {
+                    $.ajax({
+                        url: '{% url "home_task" %}', // URL для полного списка
+                        data: {}, // Отправляем пустой объект для получения всех записей
+                        success: function (data) {
+                            $('#results').html(data); // Обновляем контейнер
+                        },
+                        error: function (xhr) {
+                            $('#results').html('<p>Error occurred while fetching data.</p>');
+                        }
+                    });
+                } else {
+                    // Если есть хотя бы одно значение, выполняем поиск
+                    $.ajax({
+                        url: '{% url "home_task" %}', // URL для поиска
+                        data: formData, // Данные формы
+                        success: function (data) {
+                            $('#results').html(data); // Обновляем контейнер
+                        },
+                        error: function (xhr) {
+                            $('#results').html('<p>Error occurred while fetching data.</p>');
+                        }
+                    });
+                }
+            }
+
+            // Обертка для debounce
+            function debounce(func, delay) {
+                return function () {
+                    clearTimeout(debounceTimeout);
+                    debounceTimeout = setTimeout(func, delay);
+                };
+            }
+
+
+            // Событие ввода текста в полях формы (input) с дебаунсом
+            $('#search-form input').on('input', debounce(function () {
+                fetchResults(); // Выполняем поиск с задержкой
+            }, 500)); // 300 мс задержка
+
+            // Событие отправки формы (при клике на кнопку)
+            $('#search-form').on('submit', function (e) {
+                e.preventDefault(); // Отключаем стандартную отправку формы
+                fetchResults(); // Выполняем поиск
+            });
+        });
+    </script>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const selects = document.querySelectorAll('.custom-select');
+
+            selects.forEach(select => {
+                select.addEventListener('change', function () {
+                    if (this.value) {
+                        this.classList.add('has-value');
+                    } else {
+                        this.classList.remove('has-value');
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab');
+        const contents = document.querySelectorAll('.tab-content');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Удаляем активные классы
+                tabs.forEach(t => t.classList.remove('active'));
+                contents.forEach(c => c.classList.remove('active'));
+
+                // Добавляем активный класс к текущей вкладке
+                tab.classList.add('active');
+                const target = document.getElementById(tab.dataset.tab);
+                target.classList.add('active');
+            });
+        });
+
+        $(function () {
+
+            /* Модальное окно */
+            var popupsToggle = document.querySelectorAll('#open-popup'),
+                popupClose = document.querySelectorAll('.close__modal');
+
+            popupsToggle.forEach(function (item) {
+                item.addEventListener('click', function () {
+                    var popupName = item.getAttribute('data-popup');
+                    document.getElementById(popupName).style.display = "block";
+                });
+            });
+
+            popupClose.forEach(function (item) {
+                item.addEventListener('click', function () {
+                    var popup = item.closest('.popup');
+                    popup.style.display = "none";
+                });
+            });
+
+
+
+
+
+        });
+
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+
+        imageInput.addEventListener('change', function () {
+            imagePreview.innerHTML = ''; // Очистить предыдущий просмотр
+            const files = Array.from(imageInput.files);
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    imagePreview.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            });
+        });
+    </script>
+
+    <script src="{% static 'js/funcy.js' %}"></script>
+
+    <script>
+        // Функция для получения значения параметра из URL
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        // Функция для создания и отображения попапа
+        function showPopup(message, color) {
+            // Создаем элемент попапа
+            const popup = document.createElement('div');
+            popup.className = 'popup-messege';
+            popup.textContent = message;
+
+            // Добавляем стили для попапа
+            popup.style.position = 'fixed';
+
+
+            // Добавляем попап в DOM
+            document.body.appendChild(popup);
+
+            // Удаляем попап через 3 секунды
+            setTimeout(() => {
+                popup.remove();
+            }, 6000);
+        }
+
+        // Основной скрипт
+        const message = getQueryParam('message');
+        if (message) {
+            // Задаем текст и цвет попапа в зависимости от значения параметра
+            let popupText;
+            let popupColor;
+
+            switch (message.toLowerCase()) {
+                case 'success_create_task':
+                    popupText = 'Задача успешно создана';
+                    popupColor = 'green';
+                    break;
+                case 'success_transfer_task':
+                    popupText = 'Запрос на перенос срока успешно отправлен  ';
+                    popupColor = 'green';
+                    break;
+                case 'success_upload_require_file':
+                    popupText = 'Отчетные документы успешно загружены';
+                    popupColor = 'green';
+                    break;
+                case 'success_edit_task':
+                    popupText = 'Изменение в задачи сохранены';
+                    popupColor = 'green';
+                    break;
+                case 'success_comment':
+                    popupText = 'Ваш комментарий сохранен';
+                    popupColor = 'green';
+                    break;
+                case 'success_complete':
+                    popupText = 'Задача отправлена на утверждение';
+                    popupColor = 'green';
+                    break;
+                case 'success_task':
+                    popupText = 'Задача завершена ';
+                    popupColor = 'green';
+                    break;
+                case 'success_task_approve':
+                    popupText = 'Задача утверждена и завершена ';
+                    popupColor = 'green';
+                    break;
+                case 'close_task':
+                    popupText = 'Задача закрыта ';
+                    popupColor = 'green';
+                    break;    
+                case 'success_task_approve_responsible':
+                    popupText = 'Задача утверждена и завершена ';
+                    popupColor = 'green';
+                    break;
+                case 'refusal':
+                    popupText = 'Утверждение отклонено, задача возвращена исполнителям ';
+                    popupColor = 'green';
+                    break;
+                case 'success_postpone':
+                    popupText = 'Задача отложена ';
+                    popupColor = 'green';
+                    break;
+                case 'success_resume':
+                    popupText = 'Задача возвращена в работу ';
+                    popupColor = 'green';
+                    break;
+                case 'error_edit_task':
+                    popupText = 'У Вас нет прав на редактирование задачи или задача завершена';
+                    popupColor = 'green';
+                    break;
+                case 'success_section_complete':
+                    popupText = 'Раздел задачи отправлен на утверждение';
+                    popupColor = 'green';
+                    break;
+                case 'success_section_task':
+                    popupText = 'Раздел задачи завершен ';
+                    popupColor = 'green';
+                    break;
+                case 'success_section_task_refusal':
+                    popupText = 'Раздел задачи возвращен пользователям  ';
+                    popupColor = 'green';
+                    break;
+                case 'success_section_task_approve':
+                    popupText = 'Раздел задачи утвержден и завершен ';
+                    popupColor = 'green';
+                    break;
+                case 'success_task_responsible':
+                    popupText = 'Задача отправлена на утверждение ответственному лицу';
+                    popupColor = 'green';
+                    break;
+                case 'refusal_responsible':
+                    popupText = 'Задача не утверждена и возвращена пользователям';
+                    popupColor = 'green';
+                    break;
+                default:
+                    popupText = 'Неизвестное сообщение.';
+                    popupColor = 'gray';
+            }
+
+            // Вызываем функцию отображения попапа
+            showPopup(popupText, popupColor);
+        }
+    </script>
+
+{% endblock %}

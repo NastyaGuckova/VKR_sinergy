@@ -1,0 +1,117 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>{{context.title}} {{context.parametr}} {{task.local_id}} {{note.title}}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' now U %}">
+
+    <script src="{% static 'js/juery.js' %}"></script>
+</head>
+
+<body class="js-checkbox-group">
+
+    <div id="equ1" style="display: none;">
+        {{context.chek_yellow}}
+    </div>
+    <div id="equ_missed1" style="display: none;">
+        {{context.chek_red}}
+    </div>
+    <div class="sidenav">
+        <div class="logo">
+            <img src="{% static 'img/xt1dw.png' %}" width="45" alt="">
+        </div>    
+            
+            <div class="gamburg">
+                    <button id="menu-toggle"> <span></span> Меню</button>
+                    <nav class="dropdown-menu" id="dropdown-menu">
+                        <ul>
+                            <li><a  style="margin-top: 10px;" href="../../../../tasks">Tasks</a></li>
+                {% if yourname.userprofile.department.name == 'АСУ' %}
+                <li><a  href="../../../../sensor">Sensors</a></li>
+                 {% if yourname.userprofile.rights <= 2 or  yourname.username == "StepovoiPE"  %}
+                    <li><a  href="../../../../variables/">Переменные</a></li>
+                 {% endif %}   
+                {% endif %}
+               <!-- <li><a  href="../../../../notes">Notes</a></li>-->
+               
+                    <li><a  href="../../../../storage">Storage</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            
+                
+        
+        <div class="menu-link">
+        {% block sidebar %}
+
+        {% endblock %}
+        </div>
+        <div class="main">
+            {% block menu %}
+            <div class="menu_top">
+                
+                <h2>{{context.title}} {{context.parametr}} {{task.local_id}}
+                    <br>
+                    <span style="font-size: 13px; font-weight: normal; display: block; padding-bottom: 5px; ">
+                        <a href="/">Главная</a> /
+                        {% for crumb in breadcrumbs %}
+                            {% if forloop.last %}
+                                <a class="activeurl" href="{{ crumb.url }}">{{ crumb.name }}</a> 
+                            {% else  %}
+                                <a  href="{{ crumb.url }}">{{ crumb.name }}</a> /
+                            {% endif  %}    
+                        {% endfor %}
+                    </span>
+                    <span
+                        style="font-size: 12px; font-weight: normal; display: block; padding-bottom: 5px;">{{context.text}}
+                        {{task.executor_last_visit}}</span>
+
+                </h2>
+
+                <div class="name" style="display: flex; flex-direction: row; margin-top: 5px;">
+                    <a class="button " style="margin-top: -11px;  padding-bottom: 15px !important; height: 14px; "
+                        href="../../../../userpofile">{{yourname}} </a>
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="button button_exit">Выйти</button>
+                    </form>
+
+                </div>
+
+            
+                
+            </div>
+            <script>
+                const toggleBtn = document.getElementById('menu-toggle');
+                const menu = document.getElementById('dropdown-menu');
+
+                function closeMenu() {
+                    menu.classList.remove('active');
+                }
+
+                toggleBtn.addEventListener('click', () => {
+                    menu.classList.toggle('active');
+                });
+
+                // Закрытие меню при клике вне его области
+                document.addEventListener('click', function (e) {
+                    if (!toggleBtn.contains(e.target) && !menu.contains(e.target)) {
+                        closeMenu();
+                    }
+                });
+            </script>
+            {% endblock %}
+            <div class="content">
+                {% block content %}
+
+                {% endblock %}
+            </div>
+        </div>
+        {% block scripts %}
+
+        {% endblock %}
+</body>
+
+</html>

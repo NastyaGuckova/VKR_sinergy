@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Датчики</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/itc-custom-select.css' %}">
+    <script src="{% static 'js/itc-custom-select.js' %}"></script>
+    <script src="{% static 'js/juery.js' %}"></script>
+</head>
+
+<body class="js-checkbox-group">
+
+    {% block content %}
+    {% endblock %}
+    <link rel="stylesheet" href="{% static 'css/itc-custom-select.css' %}">
+    <script src="{% static 'js/itc-custom-select.js' %}"></script>
+    <script src="{% static 'js/juery.js' %}"></script>
+    <script>
+        $(function () { // Когда страница загрузится
+            $('.link').each(function () { // получаем все нужные нам ссылки
+                var location = window.location.href; // получаем адрес страницы
+
+                var link = this.href; // получаем адрес ссылки
+                location = location.slice(0, -1);
+
+                if (location == link) { // при совпадении адреса ссылки и адреса окна
+                    $(this).addClass('activ'); //добавляем класс
+                }
+            });
+        });
+    </script>
+
+    <script>
+        function convert_date_format(date_string) {
+            let date = date_string.split('.', 3);
+            return date[1] + '/' + date[0] + '/' + date[2];
+        }
+    </script>
+
+    <script>
+        let date = new Date();
+        let vs
+        $('.before_date').each(function (index, element) {
+            vs = new Date(convert_date_format(element.innerHTML)) - date
+            vs = vs / 1000 / 60 / 60 / 24
+            vs = Math.ceil(vs)
+            if (vs <= 3) {
+                $(element.closest('.tr')).addClass("yellow");
+            }
+            if (vs < 0) {
+                $(element.closest('.tr')).addClass("red");
+            }
+
+        });
+    </script>
+
+
+</body>

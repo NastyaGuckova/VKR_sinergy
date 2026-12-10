@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!--<link rel="stylesheet" href="{% static 'css/style.css' %}?{% now 'U' %}">-->
+    <link rel="shortcut icon" type="image/png" href='{% static "icon.ico" %}'>
+    <link rel="stylesheet" href="{% static 'css/style.css' now U %}">
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная</title>
+</head>
+
+<body>
+
+
+
+    {% block menu %}
+    <div class="menu_top" style="margin: 20px 10px; background: rgba(255, 255, 255, 0.8);">
+        <h2>{{context.title}} {{context.parametr}} {{task.local_id}}
+            <br>
+            <span style="font-size: 13px; font-weight: normal; display: block; padding-bottom: 5px; ">
+                <a href="/">Главная</a> /
+                {% for crumb in breadcrumbs %}
+                {% if forloop.last %}
+                <a class="activeurl" href="{{ crumb.url }}">{{ crumb.name }}</a>
+                {% else %}
+                <a href="{{ crumb.url }}">{{ crumb.name }}</a> /
+                {% endif %}
+                {% endfor %}
+            </span>
+            <span style="font-size: 12px; font-weight: normal; display: block; padding-bottom: 5px;">{{context.text}}
+                {{task.executor_last_visit}}</span>
+
+        </h2>
+
+        <div class="name" style="display: flex; flex-direction: row; margin-top: 5px;" >
+            <a class="button " style="margin-top: -11px;  padding-bottom: 15px !important; height: 14px; "
+                href="../../../../userpofile">{{yourname}} </a>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %} 
+                <button type="submit" class="button button_exit">Выйти</button>
+            </form>
+
+        </div>
+
+    </div>
+    {% endblock %}
+<a href=""></a>
+    </div>
+    <div class="flex">
+        <div class="grid-container">
+            <a class="item" style="background-image: url({% static 'img/task.png' %}); background-size: 25%; background-position: 95% 50%;; background-repeat: no-repeat;" href="../../../../tasks" >Задачи</a>
+            {% if yourname.userprofile.department.name == 'АСУ' %}
+            <a class="item" style="background-image: url({% static 'img/sensor.png' %}); background-size: 25%; background-position: 95% 50%;; background-repeat: no-repeat;" href="../../../../sensor" >Сенсоры</a>
+                {% if yourname.userprofile.rights <= 2 or  yourname.username == "StepovoiPE"  %}
+                    <a class="item" style="background-image: url({% static 'img/sensor.png' %}); background-size: 25%; background-position: 95% 50%;; background-repeat: no-repeat;" href="../../../../variables" >Переменные</a>
+                {% endif %}     
+            {% endif %}
+            <a class="item"  style="background-image: url({% static 'img/storage.png' %}); background-size: 25%; background-position: 95% 50%;; background-repeat: no-repeat;" href="../../../../storage" >Склад</a>
+            <!--
+            <a class="item" style="background-image: url({% static 'img/notes.png' %}); background-size: 25%; background-position: 95% 50%;; background-repeat: no-repeat;" href="../../../../notes" >Заметки</a>
+            <a class="item" style="background-image: url({% static 'img/personal.png' %}); background-size: 25%; background-position: 95% 50%;; background-repeat: no-repeat;" href="../../../../personal" >Персонал</a>-->
+
+        </div>
+    </div>
+    <style>
+        a{
+            text-decoration: none;
+        }
+        body {
+            height: 100vh;
+        }
+
+        .grid-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 70%;
+            /* или любая ширина */
+            margin: 0 auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .item {
+            width: 320px;
+            height: 85px;
+            background-color: rgba(255, 255, 255, 0.8);
+            color: black;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 20px;
+            line-height: 75px;
+            text-align: left;
+            border-radius: 8px;
+            box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+            transition: .3s;
+        }
+
+        .item:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5);
+            transition: .3s;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: url('{% static "img/login.jpg" %}') no-repeat center center fixed;
+            background-size: cover;
+        }
+
+        .material-input {
+            background: rgba(255, 255, 255, 0.2) !important;
+            /* Белый полупрозрачный фон */
+            ;
+        }
+    </style>
+</body>
+
+
+</html>

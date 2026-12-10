@@ -1,0 +1,144 @@
+{% extends 'base_profile.html' %}
+
+{% block content %}
+{% load static %}
+
+<style>
+    .content{width: calc(100% - 40px) !important; 
+    background-color: white; min-height: 200px;
+    border-radius: 6px;
+    box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+    padding:20px
+    }
+    </style>
+
+    <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/xy.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/locales/ru_RU.js"></script>
+    <style>
+        #chartdiv {
+            width: 100%;
+            min-height: 500px;
+        }
+    </style>
+    
+
+        <div id="chartdiv"></div>
+
+        <script>
+            am5.ready(function () {
+
+                // Создание корневого элемента
+                var root = am5.Root.new("chartdiv");
+                
+                root.dateFormatter.setAll({
+                    dateFormat: "yyyy-MM-dd",
+                    dateFields: ["valueX", "openValueX"],
+                    intlLocales: "ru-RU" 
+                });
+                root.locale = am5locales_ru_RU; // Устанавливаем русскую локаль
+                
+                // Применение темы
+                root.setThemes([
+                    am5themes_Animated.new(root)
+                ]);
+
+                // Создание графика
+                var chart = root.container.children.push(am5xy.XYChart.new(root, {
+                    panX: false,
+                    panY: false,
+                    wheelX: "panX",
+                    wheelY: "zoomX",
+                    paddingLeft: 0,
+                    layout: root.verticalLayout
+                }));
+                
+                // Получение данных из контекста Django
+                var data = {{ context.vacations|safe }};
+                
+                // Создание оси Y (категорий) с именами людей
+                var yRenderer = am5xy.AxisRendererY.new(root, {
+                    minorGridEnabled: true
+                });
+                yRenderer.grid.template.set("location", 1);
+
+                var yAxis = chart.yAxes.push(
+                    am5xy.CategoryAxis.new(root, {
+                        categoryField: "category",
+                        renderer: yRenderer,
+                        maxHeight: 200,
+                        tooltip: am5.Tooltip.new(root, {})
+                    })
+                );
+
+                yAxis.data.setAll(data.map(item => ({ category: item.category })));
+                chart.set("scrollbarX", am5.Scrollbar.new(root, { orientation: "horizontal" }));
+                chart.set("wheelX", "panX"); // Позволяет прокручивать график колесиком мыши
+                
+                // Создание оси X (даты)
+                var xAxis = chart.xAxes.push(
+                    am5xy.DateAxis.new(root, {
+                        baseInterval: { timeUnit: "day", count: 7 },
+                        renderer: am5xy.AxisRendererX.new(root, {
+                            strokeOpacity: 0.1,
+                            minorGridEnabled: true,
+                            minGridDistance: 80,
+                            text: "{value.formatDate('MMMM yyyy', 'ru-RU')}", // Форматируем даты на русском
+                            maxHeight: 200
+                        }),
+                        strictMinMax: true // Запрещает графику автоматически подгонять масштаб
+                    })
+                );
+                
+                xAxis.set("min", new Date(2025, 0, 1).getTime());  // Начало диапазона
+                xAxis.set("max", new Date(2026, 0, 1).getTime());  // Конец диапазона
+
+                // Устанавливаем стартовый зум так, чтобы не растягивались месяцы
+                chart.events.once("datavalidated", function() {
+                    xAxis.zoomToDates(new Date(2025, 0, 1), new Date(2025, 1, 1)); // Покажет только 2 месяца, остальные можно прокручивать
+                });
+
+                // Создание серии задач (столбцов)
+                var series = chart.series.push(am5xy.ColumnSeries.new(root, {
+                    xAxis: xAxis,
+                    yAxis: yAxis,
+                    openValueXField: "start",
+                    valueXField: "end",
+                    categoryYField: "category",
+                    sequencedInterpolation: true
+                }));
+
+                // Применение настроек для столбцов, в том числе цвета из fill
+                series.columns.template.setAll({
+                    strokeOpacity: 0,
+                    tooltipText: "{task}:\n[bold]{openValueX}[/] - [bold]{valueX}[/]\nПользователь: {category}",
+                    templateField: "columnSettings",
+                    tooltip: am5.Tooltip.new(root, {
+                        labelText: "{task}:\n[bold]{openValueX}[/] - [bold]{valueX}[/]\nПользователь: {category}",
+                        labelFill: am5.color(0x000000)  // Черный цвет шрифта
+                    })
+                });
+
+                // Изменение цвета шрифта в блоках при наведении на отпуск на черный
+                series.columns.template.adapters.add("tooltipText", function(text, target) {
+                    target.get("tooltip").label.set("fill", am5.color(0x000000));  // Черный цвет шрифта
+                    return text;
+                });
+                
+                // Заполнение данными
+                series.data.setAll(data.filter(item => item.fill !== null));
+
+                // Добавление горизонтальной полосы прокрутки
+                chart.set("scrollbarX", am5.Scrollbar.new(root, { orientation: "horizontal" }));
+
+                // Анимация при загрузке
+                series.appear();
+                chart.appear(1000, 100);
+
+            });
+        </script>
+
+</div>
+
+{% endblock %}

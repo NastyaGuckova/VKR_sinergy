@@ -1,0 +1,99 @@
+{% extends 'base_global.html' %}
+{% load static %}
+
+    {% block sidebar %}
+    <style>
+        .menu_top{
+            background-color: #ffd766;
+        }
+    </style>
+    <a href="#" class="menu-btn" data-menu="1" >Добавить материал</a>
+    <a href="../../../variables/archive/">Архив</a>
+    </div>
+    {% endblock %}
+
+    </div>
+    
+
+    
+            {% block content %}
+            {% endblock %}
+    </div>
+
+
+
+
+
+    
+
+    {% block scripts %}
+
+    
+
+    
+
+   
+
+    
+
+    
+    <script src="{% static 'js/funcy.js' %}"></script>
+
+    <script>
+        // Функция для получения значения параметра из URL
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        // Функция для создания и отображения попапа
+        function showPopup(message, color) {
+            // Создаем элемент попапа
+            const popup = document.createElement('div');
+            popup.className = 'popup-messege';
+            popup.textContent = message;
+
+            // Добавляем стили для попапа
+            popup.style.position = 'fixed';
+
+
+            // Добавляем попап в DOM
+            document.body.appendChild(popup);
+
+            // Удаляем попап через 3 секунды
+            setTimeout(() => {
+                popup.remove();
+            }, 6000);
+        }
+
+        // Основной скрипт
+        const message = getQueryParam('message');
+        if (message) {
+            // Задаем текст и цвет попапа в зависимости от значения параметра
+            let popupText;
+            let popupColor;
+
+            switch (message.toLowerCase()) {
+                
+                case 'success_create_note':
+                    popupText = 'Заметка успешно создана';
+                    popupColor = 'green';
+                    break;
+                case 'success_delite_note':
+                    popupText = 'Заметка успешно удалена';
+                    popupColor = 'green';
+                    break;
+                default:
+                    popupText = 'Неизвестное сообщение.';
+                    popupColor = 'gray';
+            }
+
+            // Вызываем функцию отображения попапа
+            showPopup(popupText, popupColor);
+        }
+    </script>
+{% endblock %}
+
+</body>
+
+</html>
