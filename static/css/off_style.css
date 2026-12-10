@@ -1,0 +1,248 @@
+.sidenav {
+    height: 100%;
+    width: 200px;
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    border-right: #818181 1px solid;
+    overflow-x: hidden;
+
+}
+
+.logo {
+    width: 100%;
+    height: 100px;
+    border-bottom: #333333 1px solid;
+    padding: 5px;
+    padding-left: 12px;
+
+}
+
+.logo h1 {
+    font-weight: bold;
+    padding-left: 5px;
+    margin-top: -2px;
+
+}
+
+.sidenav a {
+    padding: 6px 8px 6px 16px;
+    text-decoration: none;
+    font-size: 14px;
+    color: #333333;
+    display: block;
+}
+
+.sidenav a:hover {
+    color: #000000;
+}
+
+.main {
+    margin-top: 10px;
+    margin-left: 200px;
+    /* Same as the width of the sidenav */
+    font-size: 14px;
+    /* Increased text to enable scrolling */
+    padding: 0px 10px;
+}
+
+.table {
+    display: table;
+}
+
+.tr {
+    display: table-row;
+    vertical-align: middle
+}
+
+.td {
+    display: table-cell;
+    vertical-align: middle
+}
+
+.th {
+    display: table-cell;
+    font-weight: bold;
+    vertical-align: middle
+}
+
+.th,
+.td {
+    border: rgba(0, 0, 0, .4) 1px solid;
+    padding: 5px;
+    vertical-align: middle
+}
+
+.caption {
+    display: table-caption;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+@media screen and (max-height: 450px) {
+    .sidenav {
+        padding-top: 15px;
+    }
+
+    .sidenav a {
+        font-size: 18px;
+    }
+}
+
+.activ {
+    background: #c5c5c5;
+}
+
+.time {
+    color: red;
+}
+
+select {
+    width: 300px;
+    position: relative;
+    float: right;
+    margin-right: 10px;
+    height: 45px;
+}
+
+.button {
+
+    padding: 10px !important;
+    font-size: 14px;
+    position: relative;
+    float: right;
+}
+
+.login {
+    position: relative;
+    height: 450px;
+    position: absolute;
+    top: 30%;
+    margin: -50px 0 0 0;
+}
+
+.loginf {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -ms-flex-direction: column;
+    flex-direction: column;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+}
+
+.loginf input {
+    margin-top: 15px;
+}
+
+.overlay {
+    position: fixed;
+    z-index: 5;
+    height: 100%;
+    width: 100%;
+    top: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    /* затемнение фона */
+    display: none;
+
+}
+
+.overlay.active {
+    display: block;
+}
+
+.overlay .flex-popap {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.overlay .flex-popap .popap {
+    position: relative;
+    background-color: #fff;
+    /* цвет фона всплывающего блока */
+    padding: 25px 25px;
+    margin: 0 10px;
+    width: 450px;
+    height: 320px;
+    overflow: hidden;
+}
+
+.close_popap {
+    left: -2px;
+    position: absolute;
+    top: 29px;
+    cursor: pointer;
+}
+
+.prim {
+    width: 430px;
+    height: 277px;
+    resize: none;
+}
+
+.plashka {
+    width: 1680px;
+    background: #fff;
+    padding: 1.88rem 1.81rem;
+    -webkit-box-shadow: 2px 4px 6px -1px rgba(34, 60, 80, 0.2);
+    box-shadow: 2px 4px 6px -1px rgba(34, 60, 80, 0.2);
+    -webkit-transition: 1s;
+    transition: 1s;
+}
+
+.plashka:hover {
+    -webkit-box-shadow: 2px 0px 6px -1px rgba(34, 60, 80, 0.28);
+    box-shadow: 2px 0px 6px -1px rgba(34, 60, 80, 0.28);
+    -webkit-transition: 1s;
+    transition: 1s;
+}
+
+.form-control:not(:placeholder-shown)  {
+    background-color: rgba(52, 201, 36, .2);
+ }
+.form-control:placeholder-shown  {
+    background-color: white;
+ }
+.form-control{
+    border-radius: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    padding: 0px !important;
+    padding-left: 5px !important;
+} 
+
+.yellow{
+    background-color:  rgba(255, 255, 0, .7);
+}
+
+.red{
+    background-color: rgba(255, 0, 0,.7) !important;
+}
+
+.link_stat{
+    float: right;
+    position: relative;
+    padding: 7px;
+    text-decoration: none;
+    background: #dbdbdb;
+    margin-right: 10px;
+    color: #333333;
+    
+}
+
+.input_stat{
+    padding: 5px;
+    width: 200px;
+    height: 40px;
+}

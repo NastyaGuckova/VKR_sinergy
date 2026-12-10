@@ -1,0 +1,1896 @@
+@font-face {
+  font-family: Montserrat;
+  src: url(/static/css/Montserrat-Medium.woff);
+}
+
+* {
+  font-family: Montserrat;
+  padding: 0;
+  margin: 0;
+  color: #333;
+}
+
+body{
+  background: #dad8d8;
+}
+
+/* Для WebKit-браузеров (Chrome, Safari) */
+.sidenav::-webkit-scrollbar {
+  width: 12px; /* ширина полосы прокрутки */
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1; /* цвет фона полосы прокрутки */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888; /* цвет ползунка */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555; /* цвет ползунка при наведении */
+}
+
+/* Для Firefox */
+.sidenav {
+  scrollbar-width: thin; /* 'auto', 'thin', или 'none' */
+  scrollbar-color: #888 #f1f1f1; /* цвет ползунка и цвет фона */
+}
+
+
+.sidenav {
+  height: calc( 100% - 20px);
+  width: 180px;
+  position: fixed;
+  z-index: 1;
+  top: 20px;
+  left: 10px;
+  background: #fff;
+  overflow-x: hidden;
+  border-radius: 4px;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+  
+}
+
+.logo {
+  position: absolute;
+  
+  min-height: 50px;
+  
+  padding: 5px;
+  z-index: 1001;
+  padding-bottom: 15px;
+  margin-left: 110px;
+}
+
+.menu_top {
+  background-color: white;
+  height: 41px;
+  border-radius: 4px;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+  padding: 9px;
+  display: flex;
+  flex-direction: row;
+  margin-bottom: 10px;
+  justify-content: space-between;
+  
+}
+
+
+.gamburg{
+  margin-top: 5px;
+  
+}
+
+#menu-toggle{
+  margin-left: 14px;
+  margin-top: 5px;
+}
+
+#menu-toggle span,
+#menu-toggle::before,
+#menu-toggle::after {
+  content: '';
+  display: block;
+  position: absolute;
+  width: 15px;
+  height: 2px;
+  margin-left: -19px;
+  background-color: #333;
+  transition: all 0.3s ease;
+}
+
+#menu-toggle::before{
+  margin-top: 5px;
+}
+
+#menu-toggle span{
+  margin-top: 11px;
+}
+
+#menu-toggle::after{
+  margin-top: -7px;
+}
+
+.gamburg.active span {
+  opacity: 0;
+}
+
+.gamburg.active::before {
+  transform: rotate(45deg);
+  top: 50%;
+}
+
+.gamburg.active::after {
+  transform: rotate(-45deg);
+  top: 50%;
+}
+
+#menu-toggle {
+  background: white;
+  border: none;
+  color: #333;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.dropdown-menu {
+  display: none;
+  position: relative;
+  left: 0;
+  background: white;
+  width: 180px;
+  color: #333;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out;
+  z-index: 1000;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+  min-height: 100px;
+}
+
+
+.active{
+  display: block;
+}
+
+.dropdown-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dropdown-menu li {
+  padding: 0.75rem;
+  border-bottom: 1px solid #444;
+}
+
+.dropdown-menu li a {
+  text-decoration: none;
+  display: block;
+}
+
+.menu_top h2 {
+  color: #646464;
+}
+
+.name {
+  padding: 5px;
+}
+
+.logo h1 {
+  font-weight: bold;
+  padding-left: 5px;
+  margin-top: -2px;
+}
+
+.sidenav a {
+  padding: 6px;
+  text-decoration: none;
+  font-size: 14px;
+  color: #333333;
+  display: block;
+}
+
+.sidenav a:hover {
+  color: #000000;
+}
+
+.main {
+  min-height: 100vh;
+  margin: 0;
+  background: #dad8d8;
+  padding-top: 20px;
+  margin-left: 190px;
+  /* Same as the width of the sidenav */
+  font-size: 14px;
+  /* Increased text to enable scrolling */
+  padding: 20px 10px;
+}
+
+.table {
+  display: table;
+  border-collapse: collapse;
+}
+
+.tr {
+  margin-top: 5px;
+  display: table-row;
+  vertical-align: middle;
+}
+
+.tr.spaceUnder > .td {
+  padding-bottom: 1em;
+}
+
+.td {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+.th,
+.td {
+  border-bottom: #dad8d8 5px solid;
+  padding: 5px;
+  vertical-align: middle;
+}
+
+.th {
+  display: table-cell;
+  font-weight: bold;
+  vertical-align: middle;
+  border-bottom: none;
+}
+
+.table_task .td {
+  border: none;
+}
+
+.caption {
+  display: table-caption;
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+@media screen and (max-height: 450px) {
+  .sidenav {
+    padding-top: 15px;
+  }
+
+  .sidenav a {
+    font-size: 18px;
+  }
+}
+
+.activ {
+  background: #c5c5c5;
+}
+
+.time {
+  color: red;
+}
+
+select {
+  width: 300px;
+  position: relative;
+  float: right;
+  margin-right: 10px;
+  height: 45px;
+}
+
+.button {
+  padding: 10px !important;
+  font-size: 14px;
+  position: relative;
+  float: right;
+}
+
+.button a {
+  color: white;
+  text-decoration: none;
+}
+
+.login {
+  position: relative;
+  height: 450px;
+  position: absolute;
+  top: 30%;
+  margin: -50px 0 0 0;
+}
+
+.loginf {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+}
+
+.loginf input {
+  margin-top: 15px;
+}
+
+.overlay {
+  position: fixed;
+  z-index: 5;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  /* затемнение фона */
+  display: none;
+}
+
+.overlay.active {
+  display: block;
+}
+
+.overlay .flex-popap {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay .flex-popap .popap {
+  position: relative;
+  background-color: #fff;
+  /* цвет фона всплывающего блока */
+  padding: 25px 25px;
+  margin: 0 10px;
+  width: 450px;
+  height: 320px;
+  overflow: hidden;
+}
+
+.close_popap {
+  left: -2px;
+  position: absolute;
+  top: 29px;
+  cursor: pointer;
+}
+
+.prim {
+  width: 430px;
+  height: 277px;
+  resize: none;
+}
+
+.plashka {
+  width: 1680px;
+  background: #fff;
+  padding: 1.88rem 1.81rem;
+  -webkit-box-shadow: 2px 4px 6px -1px rgba(34, 60, 80, 0.2);
+  box-shadow: 2px 4px 6px -1px rgba(34, 60, 80, 0.2);
+  -webkit-transition: 1s;
+  transition: 1s;
+}
+
+.plashka:hover {
+  -webkit-box-shadow: 2px 0px 6px -1px rgba(34, 60, 80, 0.28);
+  box-shadow: 2px 0px 6px -1px rgba(34, 60, 80, 0.28);
+  -webkit-transition: 1s;
+  transition: 1s;
+}
+
+.form-control:not(:placeholder-shown) {
+  background-color: rgba(52, 201, 36, 0.2);
+}
+
+.form-control:placeholder-shown {
+  background-color: white;
+}
+
+.form-control {
+  border-radius: 0 !important;
+  height: 100% !important;
+  padding: 0px !important;
+  padding-left: 5px !important;
+}
+
+.yellow {
+  background-color: rgba(255, 255, 0, 0.7) !important;
+}
+
+.red {
+  background-color: rgba(255, 0, 0, 0.7) !important;
+}
+
+.link_stat {
+  float: right;
+  position: relative;
+  padding: 7px;
+  text-decoration: none;
+  background: #dbdbdb;
+  margin-right: 10px;
+  color: #333333;
+}
+
+.input_stat {
+  padding: 5px;
+  width: 200px;
+  height: 40px;
+}
+
+.form {
+  width: 500px;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+label {
+  font-size: 17px;
+  display: block;
+}
+
+label span {
+  font-size: 13px;
+  display: block;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 8px;
+}
+
+.custom-select-container {
+  position: relative;
+  margin-left: 10px;
+}
+
+.custom-select {
+  display: block;
+  width: 100%;
+  padding: 10px 10px 10px 10px;
+  font-size: 14px;
+  color: #757575;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  border-bottom: 2px solid #ccc;
+  background: transparent;
+  appearance: none;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.custom-select:hover,
+.custom-select:focus {
+  border-bottom: 2px solid #04ac8c;
+}
+
+.custom-select-container::after {
+  content: "▼";
+  position: absolute;
+  top: 12px;
+  right: 15px;
+  pointer-events: none;
+  font-size: 14px;
+  color: #757575;
+}
+
+.custom-select-container label {
+  position: absolute;
+  top: 10px;
+  left: 5px;
+  font-size: 16px;
+  color: #aaa;
+  pointer-events: none;
+  transition: 0.3s ease-in-out;
+}
+
+.custom-select:focus + label,
+.custom-select:not([value=""]) + label {
+  top: -10px;
+  font-size: 12px;
+  color: #007bff;
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  margin-left: 17px;
+  gap: 15px;
+}
+
+.radio-wrapper {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.radio-input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.radio-label {
+  margin-top: 5px;
+  margin-left: 35px;
+  font-size: 16px;
+  color: #333;
+  user-select: none;
+}
+
+.radio-circle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #04ac8c;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.radio-circle::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-color: #04ac8c;
+  border-radius: 4px;
+  transform: scale(0);
+  transition: transform 0.3s ease;
+}
+
+.radio-input:checked + .radio-circle::after {
+  transform: scale(1);
+}
+
+.radio-input:focus + .radio-circle {
+  box-shadow: 0 0 8px #04ac8c;
+}
+
+.tr_chekbox,
+.td_chekbox {
+  border: 0;
+}
+
+.tr_chekbox {
+  height: 20px !important;
+}
+
+.link_get {
+  padding: 0 !important;
+}
+
+.flex_caption {
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+  gap: 10px;
+}
+
+.files_task {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 34vw;
+  height: min-content;
+  margin-top: 5px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: #fff;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: "Roboto", sans-serif;
+}
+
+.images_task {
+  max-width: 70%;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px 10px;
+  align-items: center;
+  justify-content: start;
+}
+
+.images_task img {
+  width: 100px;
+  height: 75px;
+  border-radius: 7px;
+  box-shadow: 5px 4px 5px 2px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(0, 0, 0, 0.7);
+}
+
+.file_task {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.images {
+  border: #000000 1px solid;
+  border-radius: 7px;
+  width: 75px;
+  height: 75px;
+  background: red;
+}
+
+.control_panel {
+  height: 60px;
+  display: flex;
+  flex-direction: row;
+
+  padding-left: 16px;
+  gap: 10px;
+}
+
+.control_panel .button {
+  height: 40px;
+}
+
+.control_panel a {
+  height: 20px !important;
+}
+
+.table {
+  padding: 5px;
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  background: #fff;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+  overflow: hidden;
+  font-family: "Roboto", sans-serif;
+}
+
+/* Заголовок таблицы */
+.table .th {
+  color: #333;
+  text-align: left;
+}
+
+.table .th {
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.menu-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-left: 5px;
+  margin-top: 5px;
+  gap: 5px;
+}
+
+.menu-link a {
+  width: 150px;
+}
+
+/* Тело таблицы */
+.table .tr {
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  border-top: 1px solid white;
+  transition: background 0.3s ease;
+}
+
+.table .tr:hover {
+  background-color: #f1f1f1;
+}
+
+.table .td {
+  border-top: 1px solid white;
+  padding: 16px;
+  font-size: 14px;
+  color: #333;
+}
+
+/* Чередование строк */
+.table .tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+/* Акцентная строка */
+.table .tr.selected {
+  background-color: #e8f0fe;
+}
+
+/* Кнопки действий (при необходимости) */
+.table-action {
+  text-align: center;
+  color: #6200ea;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.table-action:hover {
+  color: #3700b3;
+}
+
+/* Адаптивность для мобильных устройств */
+@media (max-width: 768px) {
+  .table thead {
+    display: none;
+  }
+
+  .table .tr {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 16px;
+  }
+
+  .table tbody td::before {
+    content: attr(data-label);
+    font-weight: 500;
+    color: #6200ea;
+  }
+}
+
+.button1{
+  border: none;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 1s, background-color 0.2s ease-in-out;
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+  color: white;
+}
+
+.button {
+  display: block;
+  text-align: center;
+  padding: 10px 10px !important;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff !important;
+  background-color: #04ac8c;
+  /* Основной цвет кнопки */
+  border: none;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 1s, background-color 0.2s ease-in-out;
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+
+  /* Для ripple-эффекта */
+}
+
+/* Hover эффект */
+.button:hover {
+  background-color: #058069;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), 0 8px 16px rgba(0, 0, 0, 0.2);
+  transition: 1s;
+}
+
+/* Эффект нажатия */
+.button:active {
+  background-color: #1e00a1;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Ripple эффект */
+.button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.5s ease-out, height 0.5s ease-out, opacity 0.3s ease-out;
+  opacity: 0;
+}
+
+.button:active::after {
+  width: 200%;
+  height: 200%;
+  opacity: 0.3;
+}
+
+.button_exit {
+  background: rgb(233, 35, 35) !important;
+  text-decoration: none;
+  margin-left: 20px;
+  margin-top: -12px;
+}
+
+.form {
+  width: 100%;
+
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.2);
+  font-family: "Roboto", sans-serif;
+}
+
+/* Контейнер для каждого элемента формы */
+.form-group {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+/* Текстовое поле */
+.material-input,
+textarea {
+  width: 500px;
+  padding: 12px 16px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  outline: none;
+  background: transparent;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  border-color: #04ac8c;
+  box-shadow: 0 2px 6px rgba(98, 0, 234, 0.3);
+}
+
+/* Фокус на текстовом поле */
+.material-input:focus {
+  border-color: #04ac8c;
+  box-shadow: 0 2px 6px rgba(98, 0, 234, 0.3);
+}
+
+/* Плавающая метка */
+.material-label {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  font-size: 16px;
+  color: #757575;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+/* Поднятие метки при вводе текста */
+.material-input ~ .material-label,
+.material-input:not(:placeholder-shown) ~ .material-label {
+  top: -10px;
+  left: 12px;
+  font-size: 12px;
+  color: #04ac8c;
+  background-color: #ffffff;
+  padding: 0 4px;
+}
+
+/* Поле ошибок */
+.mess-text {
+  margin-top: -6px;
+  font-size: 10px;
+  color: #737373;
+  margin-left: 5px;
+}
+
+.searh {
+  background-color: white;
+  min-height: 40px;
+  border-radius: 4px;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+  padding: 9px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+#search-form .form-group {
+  margin-bottom: 4px;
+}
+
+.searh_button {
+  height: 41px;
+  background: #a5a5a5;
+}
+
+.searh_input {
+  padding: 10px;
+  width: 150px;
+}
+
+.popup-messege {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 20px;
+  background-color: white;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  z-index: 1000;
+  border: 1px solid #067c67;
+}
+
+/* Кнопка отправки */
+.material-button {
+  display: inline-block;
+  width: 500px;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #fff;
+  background-color: #04ac8c;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-transform: uppercase;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2), 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: background-color 0.3s, box-shadow 0.3s;
+}
+
+.material-button:hover {
+  background-color: #067c67;
+}
+
+.material-button:active {
+  background-color: #04ac8c;
+}
+
+/* Контейнер для чекбокса */
+.material-checkbox {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 16px;
+  color: #333;
+  margin-left: 17px;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+/* Скрытый стандартный input */
+.material-checkbox input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Кастомный чекбокс */
+.custom-checkbox {
+  width: 16px;
+  height: 13px;
+  border: 2px solid #04ac8c;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  transition: background-color 0.3s, border-color 0.3s;
+  position: relative;}
+
+/* Иконка галочки */
+.custom-checkbox::after {
+  content: "";
+  width: 12px;
+  height: 6px;
+  border: 2px solid #fff;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Состояние "checked" */
+.material-checkbox input:checked ~ .custom-checkbox {
+  background-color: #04ac8c;
+  border-color: #04ac8c;
+}
+
+.material-checkbox input:checked ~ .custom-checkbox::after {
+  opacity: 1;
+  transform: rotate(-45deg);
+}
+
+/* Hover эффект */
+.material-checkbox:hover .custom-checkbox {
+  border-color: #059b7f;
+}
+
+/* Эффект нажатия */
+.material-checkbox input:active ~ .custom-checkbox {
+  background-color: #04ac8c;
+  border-color: #04ac8c;
+}
+
+/* Декоративный разделитель */
+.form-divider {
+  height: 1px;
+  background-color: #e0e0e0;
+  margin: 20px 0;
+}
+
+.popup {
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5);
+  border-radius: 11px;
+  display: none;
+  position: fixed;
+  width: 500px;
+  height: 400px;
+  background: #fff;
+  padding: 15px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.close__modal:hover {
+  transform: rotate(90deg);
+
+  margin-left: 10px;
+}
+
+.close__modal {
+  color: #333;
+  font-size: 70px;
+  line-height: 1;
+  font-weight: 800;
+  position: absolute;
+  right: 10px;
+  top: 5px;
+  cursor: pointer;
+  width: 50px;
+  height: 50px;
+  transition: 1s;
+}
+
+.comments_history {
+  width: 65vw;
+  margin-top: 20px;
+  background: white;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+}
+
+.comments,
+.history {
+  margin-top: -15px;
+
+  min-height: 200px;
+  background: white;
+
+  gap: 10px;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 10px;
+  margin-top: 10px;
+}
+
+.history {
+  display: none;
+}
+
+.tabs {
+  display: flex;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.tab {
+  padding: 10px 20px;
+  cursor: pointer;
+  position: relative;
+  font-size: 16px;
+  color: #757575;
+  transition: color 0.3s ease;
+}
+
+.tab:hover {
+  color: #007bff;
+}
+
+.tab.active {
+  color: white;
+  font-weight: bold;
+  background: #04ac8c;
+}
+
+.tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #007bff;
+}
+
+.tab-content {
+  display: none;
+  opacity: 0;
+  padding: 20px;
+  border: 1px solid #e0e0e0;
+  border-top: none;
+}
+
+.tab-content.active {
+  display: block;
+  opacity: 1;
+}
+
+.comment {
+  width: 99%;
+  margin: 0 auto;
+  min-height: 70px;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.comment-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.comment-header img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+
+.comment-header .info {
+  display: flex;
+  flex-direction: column;
+}
+
+.comment-header .info .username {
+  font-weight: bold;
+  font-size: 16px;
+  color: #333;
+}
+
+.comment-header .info .timestamp {
+  font-size: 12px;
+  color: #757575;
+}
+
+.comment-body {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+.comment-footer {
+  display: flex;
+  gap: 15px;
+}
+
+.comment-footer i {
+  font-size: 20px;
+  cursor: pointer;
+  color: #757575;
+  transition: color 0.3s ease;
+}
+
+.comment-footer i:hover {
+  color: #007bff;
+}
+
+.chapter_task {
+  width: 550px;
+  border-right: #04ac8c 1px solid;
+}
+
+/* Календарь  */
+
+#calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+.month-name {
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  margin: 0 10px;
+  color: #333;
+}
+
+.calendar-button {
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  font-size: 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.calendar-button:hover {
+  background-color: #45a049;
+}
+
+#calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  max-width: 800px;
+  margin-top: -17px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100px;
+  height: 90px; /* Фиксированная высота */
+  margin: 2px;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden; /* Скрытие текста, выходящего за границы */
+  overflow-y: auto;
+}
+
+.day div {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.text_day {
+  font-weight: normal !important;
+  font-size: 12px !important;
+  text-align: center;
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.event-count {
+  position: relative;
+  font-size: 14px;
+  text-align: center;
+  padding: 2px;
+  margin: 2px 0;
+  background-color: #04ac8c;
+  border-radius: 2px;
+  width: 50%; /* События занимают почти всю ширину ячейки */
+  color: white;
+}
+
+.day:hover {
+  overflow-y: auto; /* Показывать прокрутку при наведении */
+  background-color: #f0f8ff;
+  border-color: #4caf50;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* NOTES */
+
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+.dropdown-content {
+  display: none;
+  position: absolute;
+  background-color: #f9f9f9;
+  min-width: 200px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+  z-index: 1;
+  padding: 10px;
+}
+.dropdown-content.active {
+  display: block;
+}
+.dropdown-content button {
+  margin-top: 10px;
+}
+
+.note-list {
+  margin-top: 20px;
+  width: 100%;
+}
+
+/* Карточка заметки */
+.note-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  padding: 16px;
+  margin-bottom: 12px;
+  text-decoration: none;
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+  position: relative;
+  min-height: 50px;
+}
+
+.note-link {
+  flex-grow: 1;
+  text-decoration: none;
+  color: inherit;
+}
+
+/* При наведении - эффект подъема */
+.note-card:hover {
+  box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.2);
+  transform: translateY(-2px);
+}
+
+/* Анимация клика */
+.note-card:active {
+  transform: scale(0.98);
+}
+
+/* Содержимое заметки */
+.note-content {
+  color: #333;
+}
+
+/* Заголовок заметки */
+.note-title {
+  font-size: 18px;
+  font-weight: 500;
+  margin: 0;
+}
+
+/* Описание заметки */
+.note-description {
+  font-size: 14px;
+  color: #757575;
+  margin-top: 4px;
+}
+
+.delete-note {
+  background: red;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 24px;
+  text-align: center;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.delete-note:hover {
+  background-color: darkred;
+  transform: scale(1.1);
+}
+
+.note-author {
+  font-size: 14px;
+  color: #757575;
+}
+
+.markdown-container {
+  width: calc(100% - 40px) !important;
+  margin: 10px auto;
+  margin-top: 20px;
+  padding: 20px;
+  background: #ffffff;
+  border-radius: 8px;
+
+  /* Тень только по бокам */
+  box-shadow: -5px 0px 10px rgba(0, 0, 0, 0.2), 5px 0px 10px rgba(0, 0, 0, 0.2);
+}
+
+.markdown-container h1 {
+  font-size: 2rem;
+  border-bottom: 2px solid #04ac8c;
+  padding-bottom: 10px;
+}
+
+.markdown-container h2 {
+  font-size: 1.5rem;
+  color: #04ac8c;
+  margin-top: 20px;
+}
+
+.markdown-container p {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #424242;
+}
+
+.markdown-container a {
+  color: #04ac8c;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.markdown-container a:hover {
+  color: #04ac8c;
+}
+
+.markdown-container ul,
+.markdown-container ol {
+  padding-left: 20px;
+}
+
+.markdown-container li {
+  margin-bottom: 5px;
+}
+
+.markdown-container blockquote {
+  margin: 20px 0;
+  padding: 10px 20px;
+  background: #f5f5f5;
+  border-left: 5px solid #6200ea;
+  color: #616161;
+  font-style: italic;
+}
+
+.markdown-container pre {
+  background: #263238;
+  color: #ffffff;
+  padding: 10px;
+  border-radius: 5px;
+  overflow-x: auto;
+}
+
+.markdown-container code {
+  font-family: "Fira Code", monospace;
+  background: #eceff1;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
+.markdown-container img {
+  max-width: 100%;
+  border-radius: 5px;
+  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.markdown-container table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.markdown-container th,
+.markdown-container td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;
+}
+
+.markdown-container th {
+  background: #04ac8c;
+  color: white;
+}
+
+.markdown-container tr:nth-child(even) {
+  background: #f5f5f5;
+}
+.status .tr .td {
+  font-size: 12px;
+  padding: 2px;
+}
+
+.popup {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: white;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.popup-content {
+  position: relative;
+}
+
+.close-popup {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.confirm-delete {
+  background-color: red;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.confirm-delete:hover {
+  background-color: darkred;
+}
+
+/* авторизация */
+
+
+/* Центрирование формы */
+.content_login{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plashka {
+  width: 100%;
+  max-width: 500px;
+  background: rgba(255, 255, 255, 0.8); /* Белый полупрозрачный фон */
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+
+
+
+h1 {
+  font-size: 30px;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+h4 {
+  font-size: 16px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+/* Стиль для формы */
+.loginf input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+}
+
+.loginf input:focus {
+  border-color: #6200ea;
+  background-color: #ffffff;
+  outline: none;
+}
+
+/* Кнопка */
+.submit {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  background-color: #6200ea;
+  color: white;
+  font-size: 18px;
+  font-weight: 500;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.submit:hover {
+  background-color: #3700b3;
+}
+
+.submit:active {
+  background-color: #3700b3;
+  transform: scale(0.98);
+}
+
+/* Для маленьких экранов */
+@media (max-width: 600px) {
+  .plashka {
+      width: 90%;
+      padding: 20px;
+  }
+}
+
+/* PROFILE */
+
+.profile-container {
+  max-width: 600px;
+  padding: 5px;
+  border-radius: 10px;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  background: #f9f9f9;
+  text-align: center;
+}
+
+.profile-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 15px;
+}
+
+.profile-info {
+  text-align: left;
+  margin-top: 15px;
+}
+
+.profile-info p {
+  margin: 5px 0;
+  font-size: 16px;
+}
+
+.button_profile{
+  
+  position: static !important;
+  width: 300px;
+  float: none;
+  font-size: 12px;
+
+}
+
+/* STORAGE */
+
+/* ---- Модальное окно ---- */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none; /* Скрыто по умолчанию */
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 24px;
+  width: 360px;
+  border-radius: 8px;
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.5);
+  transform: translateY(-20px);
+  transition: transform 0.3s ease;
+}
+
+/* ---- Заголовок ---- */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.custom-button-checkbox {
+  display: inline-block;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+}
+
+.custom-button-checkbox-input {
+  position: absolute;
+  opacity: 0;
+  height: 0;
+  width: 0;
+  z-index: -1;
+}
+
+.custom-button-checkbox-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-radius: 8px;
+  background-color: #f0f0f0;
+  color: #333;
+  font-size: 16px;
+  box-shadow:
+      4px 4px 8px #d1d1d1,
+      -2px -2px 6px #ffffffcc;
+  transition: all 0.2s ease;
+  border: #c0bebe 1px solid;
+}
+
+/* При наведении — чуть мягче */
+.custom-button-checkbox:hover .custom-button-checkbox-inner {
+  background-color: #e6e6e6;
+  box-shadow:
+      3px 3px 6px #d9d9d9,
+      -2px -2px 5px #ffffffdd;
+}
+
+/* При нажатии — эффект "нажата" (вдавливание) */
+.custom-button-checkbox:active .custom-button-checkbox-inner {
+  box-shadow:
+      inset 2px 2px 5px #d1d1d1,
+      inset -2px -2px 5px #ffffff;
+  transform: translateY(1px);
+}
+
+/* При выборе — фокусное состояние */
+.custom-button-checkbox-input:checked~.custom-button-checkbox-inner {
+  background-color: rgba(4, 172, 140, .5);
+  color: #007bff;
+  box-shadow:
+      inset 2px 2px 5px rgba(0, 0, 0, 0.6),
+      0 0 0 2px rgba(0, 123, 255, 0.2);
+}
+
+
+/* Иконка задачи */
+.custom-button-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  position: relative;
+  transition: background-image 0.2s ease;
+}
+
+
+.autocomplete-suggestions {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #ccc;
+  position: absolute;
+  background-color: #fff;
+  z-index: 1000;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.autocomplete-suggestions li {
+  padding: 5px;
+  cursor: pointer;
+}
+
+.autocomplete-suggestions li:hover {
+  background-color: #f0f0f0;
+}
+
+.disclaimer {
+  background-color: rgba(233, 35, 35, 0.2); /* Светлый фон */
+  border: 1px solid #ccc; /* Рамка */
+  border-radius: 5px; /* Закругленные углы */
+  padding: 15px; /* Внутренние отступы */
+  width: 95.5%;
+  font-size: 14px; /* Размер шрифта */
+  color: #333; /* Цвет текста */
+  box-shadow: 0px 5px 10px 2px rgba(0, 0, 0, 0.2);
+  margin-bottom: 20px;
+}
+
+.disclaimer h2 {
+  margin: 0 0 10px; /* Отступы для заголовка */
+  font-size: 18px; /* Размер заголовка */
+  color: #d9534f; /* Цвет заголовка */
+}
+
+.disclaimer p {
+  margin: 0; /* Убираем отступы для параграфа */
+}
+
+
+.child .td{
+  padding: 10px !important;
+  height: 20px !; 
+}
+
+
+.right_menu{
+
+  position: fixed;
+  width: 50%;
+  min-height: calc(100vh - 89px);
+  max-height: calc(100vh - 89px);
+  background: white;
+  top: 89px;
+  visibility: hidden;
+  border: 1px solid #999696;
+  border-radius: 4px;
+  right: -200%;
+  overflow-y: auto;
+  transition: 0.2s;
+}
+.right_menu_active{
+  visibility: visible;;
+  transition: 0.2s;
+  right: 10px;
+}
+
+/* Стили для кнопки закрытия */
+.close-menu-btn {
+    position: relative;
+    top: 10px;
+    float: right;
+    right: 15px;
+    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+    color: white;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-menu-btn:hover {
+    background: linear-gradient(135deg, #ff5252, #e53935);
+    transform: rotate(90deg) scale(1.1);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+.right_menu_content{
+  padding: 15px;
+  
+
+}
+
